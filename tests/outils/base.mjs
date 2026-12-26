@@ -138,7 +138,14 @@ export async function creerBase() {
     return utilisateur(id);
   }
 
+  /** Adresse de connexion pour un autre programme (PostgREST). */
+  const adresse = (role) => {
+    if (url) return Object.assign(new URL(cible.connectionString), { username: role }).href;
+    return `postgresql:///${nom}?host=${encodeURIComponent(cible.host)}&user=${role}`;
+  };
+
   return {
+    adresse,
     sql, connexion, utilisateur, creer, superAdmin,
     admin: await creer('admin'),
     vendeur: await creer('seller'),

@@ -23,6 +23,10 @@ Chaque règle indique son état : **en place** ou **prévue** (phase).
 
 - **En place dans `supabase/config.jsonc`** : inscription publique et connexion anonyme désactivées, mot de passe d'au moins 10 caractères avec lettres et chiffres. **Ces réglages doivent aussi être appliqués et vérifiés sur chaque projet Supabase hébergé** ; ce n'est pas encore fait.
 
+- **En place dans l'application** : rôle lu en base à chaque ouverture ; compte désactivé écarté dès l'appel suivant ; ancien mot de passe exigé pour en changer ; textes des utilisateurs jamais interprétés comme du HTML ; erreurs techniques non affichées.
+- La session reste ouverte sur l'appareil jusqu'à la déconnexion, son jeton étant conservé dans le navigateur. Sur un appareil partagé, chacun doit se déconnecter.
+- Les connexions inscrites à l'audit sont signalées par l'application ; le journal d'authentification de Supabase reste la référence.
+
 ## Permissions (en place dans les migrations, testées)
 
 SA = super administrateur, A = administrateur, V = vendeur.

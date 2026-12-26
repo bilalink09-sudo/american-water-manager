@@ -7,6 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b4f79">
   <title>American Water Manager</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/base.css">
@@ -14,11 +15,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main>
-    <h1>American Water Manager</h1>
-    <p id="etat" role="status">Vérification de la configuration…</p>
-    <p id="environnement" hidden></p>
-    <noscript>JavaScript est nécessaire pour utiliser cette application.</noscript>
-  </main>
+  <div id="application"><p class="chargement" role="status">Chargement…</p></div>
+  <noscript>JavaScript est nécessaire pour utiliser cette application.</noscript>
 </body>
 </html>

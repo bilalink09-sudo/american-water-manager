@@ -1,7 +1,7 @@
 // Scénarios commerciaux du cahier des charges (numéros du plan d'implémentation).
 import test, { after, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerBase, refus, uuid } from './base.mjs';
+import { creerBase, refus, uuid } from '../outils/base.mjs';
 
 let b, admin, vendeur, client, caisse, principale;
 const articles = (packs, bottles) => [{ product_id: b.produit, packs, bottles }];

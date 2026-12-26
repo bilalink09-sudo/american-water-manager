@@ -2,7 +2,7 @@
 
 Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionnements, stock, ventes, crédits, remboursements, dépenses, caisses FC et USD, clôtures et rapports. Projet porté par **BM Tech Africa**.
 
-> **État : Phases 1 et 2 réalisées côté dépôt ; à vérifier sur un vrai projet Supabase.** La base de données et ses règles existent ; les écrans restent à construire (Phase 3).
+> **État : Phases 1 à 3 réalisées côté dépôt ; à vérifier sur un vrai projet Supabase.** Connexion, menus par rôle et tableau de bord fonctionnent ; les écrans de saisie arrivent à partir de la Phase 4.
 
 ## Documents
 
@@ -52,6 +52,8 @@ npm run check
 ```
 
 Les tests de base de données (`npm run test:sql`) lancent un PostgreSQL temporaire ; ils demandent PostgreSQL 15 ou plus récent installé sous `/usr/lib/postgresql`, ou un serveur jetable indiqué par `AWM_TEST_DATABASE_URL`.
+
+Les tests d'interface téléchargent aussi PostgREST, l'API utilisée par Supabase (Linux x64 ; ailleurs, indiquer son chemin dans `AWM_POSTGREST`). `AWM_CAPTURES=<dossier>` enregistre des captures d'écran.
 
 GitHub Actions lance les mêmes contrôles à chaque envoi.
 

@@ -1,5 +1,17 @@
 # Rapport de tests
 
+## Phase 3 — 26 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur, Chromium 159 | 10 réussis sur 10 |
+| Tests SQL | 38 réussis sur 38 |
+| Tests unitaires | 18 réussis sur 18 |
+
+Les tests navigateur utilisent la vraie base et la vraie API (PostgREST 18). **Le service de connexion de Supabase est simulé.**
+
+Parcours couverts : connexion et refus (mot de passe, compte sans profil, compte désactivé en cours de travail), menu et chiffres selon le rôle, page interdite, session au rechargement, déconnexion, changement de mot de passe, coupure et reprise du réseau, contenu piégé, affichage à 320, 390, 768 et 1366 px.
+
 ## Phase 2 — 26 décembre 2026
 
 | Contrôle | Résultat |

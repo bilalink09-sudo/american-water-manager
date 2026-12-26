@@ -1,7 +1,7 @@
 // Sessions, clôtures, écarts, réouverture, change.
 import test, { after, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerBase, refus, uuid } from './base.mjs';
+import { creerBase, refus, uuid } from '../outils/base.mjs';
 
 let b, admin, vendeur, superAdmin, principale, session, compte;
 const vendre = (qui = vendeur, plus = {}) => qui.rpc('enregistrer_vente', { p_cle: uuid(), p_kind: 'cash', p_currency: 'CDF',

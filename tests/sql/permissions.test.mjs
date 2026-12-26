@@ -1,7 +1,7 @@
 // Droits vérifiés par appel direct à la base, sans passer par l'interface.
 import test, { after, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerBase, refus, uuid } from './base.mjs';
+import { creerBase, refus, uuid } from '../outils/base.mjs';
 
 let b, admin, vendeur, vendeur2, superAdmin;
 const interdit = (e) => { assert.equal(e.code, '42501', e.message); return true; };
@@ -66,14 +66,17 @@ describe('permissions', { concurrency: false }, () => {
         assert.equal(lignes.length, u === desactive && t === 'profiles' ? 1 : 0, t);
       }
     }
-    // Chaque fonction de l'API refuse, quels que soient les arguments.
-    for (const f of await appelsApi()) {
+    assert.equal(await sansProfil.rpc('ma_session'), null);
+    assert.equal((await desactive.rpc('ma_session')).actif, false);
+    // Chaque autre fonction de l'API refuse, quels que soient les arguments.
+    for (const f of await appelsApi(['ma_session'])) {
       for (const u of [sansProfil, desactive]) await assert.rejects(u.lire(f.requete), interdit, f.nom);
     }
   });
 
   test('un vendeur ne peut appeler aucune opération de responsable', async () => {
-    const permises = ['ouvrir_caisse', 'compter_caisse', 'enregistrer_vente', 'enregistrer_client', 'enregistrer_remboursement'];
+    const permises = ['ouvrir_caisse', 'compter_caisse', 'enregistrer_vente', 'enregistrer_client', 'enregistrer_remboursement',
+      'ma_session', 'signaler_connexion', 'tableau_de_bord'];
     const api = await appelsApi(permises);
     assert.equal(api.length, 21);
     for (const f of api) await assert.rejects(vendeur.lire(f.requete), refus('acces_refuse'), f.nom);
@@ -93,6 +96,19 @@ describe('permissions', { concurrency: false }, () => {
     assert.equal((await vendeur.lire('select * from public.stock_balances')).length, 1);
     assert.deepEqual(await admin.lire('select * from public.audit_logs'), []);
     assert.ok((await superAdmin.lire('select * from public.audit_logs')).length > 0);
+  });
+
+  test('le tableau de bord d’un vendeur se limite à ses opérations', async () => {
+    const v = await vendeur.rpc('tableau_de_bord');
+    const a = await admin.rpc('tableau_de_bord');
+    assert.deepEqual(v.ventes, { CDF: { nombre: 1, montant: '4500.00' } });
+    assert.deepEqual(a.ventes, { CDF: { nombre: 2, montant: '9000.00' } });
+    assert.equal(v.depenses, null);
+    assert.deepEqual(a.depenses, {});
+    assert.equal(v.caisses.length, 1);
+    assert.equal(a.caisses.length, 4);
+    assert.deepEqual(v.operations.map((o) => o.type), ['vente']);
+    assert.ok(a.operations.some((o) => o.type === 'approvisionnement'));
   });
 
   test('un vendeur ne compte pas la caisse d’un autre et ne modifie pas une fiche client', async () => {

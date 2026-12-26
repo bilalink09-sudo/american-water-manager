@@ -54,9 +54,10 @@ Les dossiers seront créés quand ils auront un contenu.
 app/                    Frontend publié tel quel (aucune compilation)
   index.html  manifest.webmanifest  sw.js
   css/
-  js/core/              configuration, session, routeur, client Supabase, formats
+  js/main.js            démarrage, cadre et affichage des pages
+  js/core/              configuration, session, navigation, client Supabase, formats
   js/ui/                composants réutilisables
-  js/modules/           un dossier par module métier
+  js/modules/           un fichier par page ; `afficher({ session, appeler })` renvoie l'élément
   js/offline/           IndexedDB, file d'attente, synchronisation
   vendor/               supabase-js, version figée (nécessaire hors connexion)
 supabase/
@@ -64,6 +65,7 @@ supabase/
   functions/            Edge Functions
 tests/
   sql/  unit/  e2e/     base et RLS, calculs, parcours Playwright
+  outils/               base temporaire et Supabase local de test
 .github/workflows/      contrôles et déploiement
 docs/                   guides et rapports
 ```

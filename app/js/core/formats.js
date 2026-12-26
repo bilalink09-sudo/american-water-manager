@@ -45,3 +45,6 @@ const formatDate = new Intl.DateTimeFormat('fr-FR', {
 export function formaterDate(iso) {
   return formatDate.format(new Date(iso));
 }
+
+/** Date sans heure « 2026-12-26 » → « 26/12/2026 », sans décalage de fuseau. */
+export const formaterJour = (jour) => jour.split('-').reverse().join('/');

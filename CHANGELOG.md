@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### 2026-12-26 — Phase 3
+- Connexion, session, déconnexion, changement de mot de passe ; connexions inscrites au journal d'audit.
+- Navigation selon le rôle, tableau de bord, composants communs, affichage téléphone, tablette et ordinateur.
+- Fonctions `ma_session`, `signaler_connexion` et `tableau_de_bord`.
+- Tests navigateur à travers PostgREST et une vraie base.
+
 ### 2026-12-26 — Phase 2
 - Schéma complet en 5 migrations : comptes, stock, ventes, crédits, caisses, dépenses, change, audit.
 - 26 fonctions d'API : opérations atomiques, idempotentes et auditées ; annulations par mouvements inverses.

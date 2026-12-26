@@ -1,0 +1,28 @@
+// Pages de l'application et rôles autorisés. Ce filtre sert au confort :
+// la protection réelle est dans PostgreSQL (voir SECURITY.md).
+
+const TOUS = ['super_admin', 'admin', 'seller'];
+const RESPONSABLES = ['super_admin', 'admin'];
+
+export const PAGES = [
+  { chemin: 'tableau-de-bord', titre: 'Tableau de bord', roles: TOUS, module: () => import('../modules/tableau-de-bord.js') },
+  { chemin: 'ventes', titre: 'Ventes', roles: TOUS, phase: 5 },
+  { chemin: 'clients', titre: 'Clients et crédits', roles: TOUS, phase: 5 },
+  { chemin: 'stock', titre: 'Stock', roles: TOUS, phase: 4 },
+  { chemin: 'approvisionnements', titre: 'Approvisionnements', roles: RESPONSABLES, phase: 4 },
+  { chemin: 'produits', titre: 'Produits et prix', roles: RESPONSABLES, phase: 4 },
+  { chemin: 'caisse', titre: 'Caisse', roles: TOUS, phase: 6 },
+  { chemin: 'depenses', titre: 'Dépenses', roles: RESPONSABLES, phase: 6 },
+  { chemin: 'rapports', titre: 'Rapports', roles: RESPONSABLES, phase: 7 },
+  { chemin: 'utilisateurs', titre: 'Utilisateurs', roles: RESPONSABLES, phase: 7 },
+  { chemin: 'audit', titre: 'Journal d’audit', roles: ['super_admin'], phase: 7 },
+  { chemin: 'mon-compte', titre: 'Mon compte', roles: TOUS, module: () => import('../modules/mon-compte.js') },
+];
+
+export const pagesAutorisees = (role) => PAGES.filter((p) => p.roles.includes(role));
+
+/** Page demandée si elle existe et est autorisée, sinon null. « #/ » mène à l'accueil. */
+export function trouverPage(fragment, role) {
+  const chemin = fragment.replace(/^#\/?/, '') || PAGES[0].chemin;
+  return pagesAutorisees(role).find((p) => p.chemin === chemin && p.module) ?? null;
+}

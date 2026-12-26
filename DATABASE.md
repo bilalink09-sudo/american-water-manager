@@ -11,6 +11,7 @@
 | `…120200_administration` | Comptes, permissions, prix, fiches |
 | `…120300_operations` | Stock, ventes, crédits, dépenses, annulations, caisses, contrôle de cohérence |
 | `…120400_securite` | RLS, politiques, droits d'exécution |
+| `…130000_session_et_tableau_de_bord` | Compte de l'appelant, connexions, chiffres du jour |
 
 Une migration appliquée n'est jamais réécrite : toute évolution est un nouveau fichier.
 
@@ -69,6 +70,7 @@ Les opérations financières et de stock prennent en premier `p_cle`, un UUID cr
 | Caisse | `ouvrir_caisse`, `compter_caisse`, `renvoyer_comptage`, `valider_cloture`, `rouvrir_caisse`, `transferer_fonds`, `mouvement_externe`, `enregistrer_change` |
 | Dépenses | `enregistrer_depense`, `annuler_depense`, `enregistrer_categorie_depense` |
 | Fiches et prix | `enregistrer_client`, `enregistrer_fournisseur`, `definir_prix` |
+| Session et accueil | `ma_session`, `signaler_connexion`, `tableau_de_bord` (filtré par la RLS de l'appelant) |
 | Administration | `verifier_creation_compte`, `creer_profil`, `modifier_compte`, `definir_permission`, `controler_coherence` |
 
 Un refus métier renvoie un message en français (`message`) et un code stable (`details`), par exemple `stock_insuffisant`. Un défaut de droits renvoie le code SQL `42501`.

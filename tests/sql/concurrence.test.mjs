@@ -1,7 +1,7 @@
 // Plusieurs utilisateurs en même temps, sur de vraies connexions parallèles.
 import test, { after, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerBase, uuid } from './base.mjs';
+import { creerBase, uuid } from '../outils/base.mjs';
 
 let b, vendeurs, produit;
 const vendre = (v, cle = uuid(), packs = 1) => v.rpc('enregistrer_vente', { p_cle: cle, p_kind: 'cash', p_currency: 'CDF',
