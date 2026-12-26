@@ -6,6 +6,6 @@ export default [
   js.configs.recommended,
   { rules: { eqeqeq: 'error', 'no-eval': 'error', 'no-implied-eval': 'error' } },
   { files: ['app/js/**'], languageOptions: { globals: globals.browser } },
-  { files: ['scripts/**', 'tests/**', '*.mjs'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/**', 'tests/**', 'supabase/functions/**', '*.mjs'], languageOptions: { globals: globals.node } },
   { files: ['tests/e2e/**'], languageOptions: { globals: globals.browser } },
 ];

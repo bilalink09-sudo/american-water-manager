@@ -6,7 +6,7 @@ Chaque phase se termine par des tests exécutés, la mise à jour des documents 
 |---|---|---|---|
 | 0. Audit | Inspection, architecture, risques, plan | — | **Terminée** |
 | 1. Fondation | Structure, configuration test/production, contrôles automatiques, SECURITY.md et DATABASE.md | Q2 | **En cours** : dépôt prêt ; reste la connexion à un vrai projet Supabase de test |
-| 2. Base et sécurité | Schéma complet, RLS, fonctions transactionnelles, super administrateur | Q3 à Q8 | À faire |
+| 2. Base et sécurité | Schéma complet, RLS, fonctions transactionnelles, super administrateur | Q3 à Q8 | **Réalisée et testée sur PostgreSQL** ; reste à appliquer et vérifier sur Supabase |
 | 3. Authentification et interface | Connexion, navigation par rôle, composants, tableau de bord initial | Q9 | À faire |
 | 4. Produits et stock | Prix, fournisseurs, approvisionnements, mouvements | Phase 3 | À faire |
 | 5. Ventes et crédits | Ventes, clients, créances, remboursements, reçus | Q10 | À faire |

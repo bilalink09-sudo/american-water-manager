@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+### 2026-12-26 — Phase 2
+- Schéma complet en 5 migrations : comptes, stock, ventes, crédits, caisses, dépenses, change, audit.
+- 26 fonctions d'API : opérations atomiques, idempotentes et auditées ; annulations par mouvements inverses.
+- RLS sur toutes les tables, aucun droit d'écriture directe, historiques protégés.
+- Création de comptes par Edge Function et script du premier super administrateur.
+- Tests SQL des scénarios, des permissions, de la caisse et de la concurrence.
+
 ### 2026-12-26 — Phase 1 (en cours)
 - Décision : GitHub Pages conservé comme hébergeur.
 - Page de démarrage contrôlant la configuration et la connexion au serveur.

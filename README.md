@@ -2,7 +2,7 @@
 
 Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionnements, stock, ventes, crédits, remboursements, dépenses, caisses FC et USD, clôtures et rapports. Projet porté par **BM Tech Africa**.
 
-> **État : Phase 1 (fondation technique) réalisée côté dépôt ; connexion à un vrai projet Supabase à faire.** Aucune fonction métier n'existe encore.
+> **État : Phases 1 et 2 réalisées côté dépôt ; à vérifier sur un vrai projet Supabase.** La base de données et ses règles existent ; les écrans restent à construire (Phase 3).
 
 ## Documents
 
@@ -12,7 +12,7 @@ Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionneme
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture proposée et structure du projet |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Phases, dépendances, critères de validation |
 | [SECURITY.md](SECURITY.md) | Règles de sécurité et permissions |
-| [DATABASE.md](DATABASE.md) | Conventions de la base ; schéma à venir en Phase 2 |
+| [DATABASE.md](DATABASE.md) | Tables, fonctions et règles de la base |
 | [TEST_REPORT.md](TEST_REPORT.md) | Tests réellement exécutés |
 | [DECISIONS.md](DECISIONS.md) | Règles confirmées, choix techniques, **questions ouvertes** |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des modifications |
@@ -50,6 +50,8 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 ```bash
 npm run check
 ```
+
+Les tests de base de données (`npm run test:sql`) lancent un PostgreSQL temporaire ; ils demandent PostgreSQL 15 ou plus récent installé sous `/usr/lib/postgresql`, ou un serveur jetable indiqué par `AWM_TEST_DATABASE_URL`.
 
 GitHub Actions lance les mêmes contrôles à chaque envoi.
 

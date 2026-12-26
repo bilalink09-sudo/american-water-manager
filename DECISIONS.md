@@ -31,7 +31,32 @@ Non modifiables sans accord du propriétaire.
 
 **26/12/2026 — Q1, hébergement : GitHub Pages est conservé.** Décision prise après signalement du risque R1 (conditions d'utilisation, dépôt privé, absence d'en-têtes HTTP). Le risque de suspension est accepté. Mesure de réduction : le frontend reste portable, sans rien de propre à GitHub Pages dans `app/`, pour changer d'hébergeur rapidement si nécessaire.
 
-## 4. Questions ouvertes
+**26/12/2026 — Q3 à Q8 : recommandations acceptées.**
+
+| N° | Règle retenue |
+|---|---|
+| Q3 | Annulations, casse, pertes et inventaire : administrateur et super administrateur, motif obligatoire. Le vendeur n'annule pas. |
+| Q4 | Une caisse principale par devise, en plus des caisses des utilisateurs. Versements traçables. Le paiement d'un achat est facultatif et désigne la caisse utilisée. |
+| Q5 | Paiement et remboursement dans la devise de la vente ou de la dette. Change enregistré à part. |
+| Q6 | Ni remise ni plafond ; échéance facultative ; douze bouteilles à l'unité restent à 6 000 FC, l'écran suggérera le paquet. |
+| Q7 | Hors connexion : comptant seulement, reçu provisoire, refus résolus par un administrateur. |
+| Q8 | Pas de vente un nouveau jour tant que la caisse précédente n'est pas clôturée. Le vendeur compte, un responsable valide. Remboursements par le vendeur désactivés par défaut. |
+
+## 4. Précisions choisies en Phase 2, à confirmer
+
+Le cahier des charges ne tranche pas ces points. Le choix le plus prudent est appliqué ; chacun se change facilement.
+
+| N° | Choix appliqué |
+|---|---|
+| P1 | Un administrateur ne crée et ne modifie que des **vendeurs** |
+| P2 | Seul le super administrateur **rouvre** une caisse clôturée et lit le journal d'audit |
+| P3 | Après le comptage, le vendeur ne peut revendre dans cette devise qu'une fois la clôture **validée** par un responsable. Un comptage de la veille non validé bloque aussi ses ventes |
+| P4 | À la clôture, l'argent compté va à la caisse principale, sauf le fonds laissé au vendeur |
+| P5 | La caisse principale n'a pas de clôture journalière ; son contrôle sera traité en Phase 6 |
+| P6 | Un responsable peut valider sa propre caisse ; le journal conserve les deux identités (comptage et validation) |
+| P7 | Un vendeur voit tous les clients et leurs dettes, mais seulement ses propres ventes et encaissements |
+
+## 5. Questions ouvertes
 
 La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 
@@ -39,26 +64,6 @@ La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 
 **Q2 — Quel compte et quelle offre Supabase ?** Il faut un projet de test maintenant et un projet de production plus tard.
 *Recommandation : offre gratuite pour le test ; offre Pro au moment de la production.* L'offre Pro est une dépense mensuelle, à approuver le moment venu.
-
-### Avant la Phase 2
-
-**Q3 — Corrections et annulations.** Qui peut annuler une vente, et jusqu'à quand ? Qui déclare la casse, les pertes et les écarts d'inventaire ?
-*Recommandation : administrateur et super administrateur seulement, motif obligatoire. Le vendeur demande, il n'annule pas.*
-
-**Q4 — Argent sorti de la caisse.** L'achat de marchandise est-il payé depuis la caisse du dépôt ? Où va l'argent après la clôture : caisse principale, banque, propriétaire ?
-*Recommandation : une caisse principale par devise, en plus des caisses des vendeurs, avec versements traçables ; le paiement d'un achat est facultatif et désigne la caisse utilisée.*
-
-**Q5 — Paiements en deux devises.** Un client peut-il payer une vente en FC avec des USD, recevoir sa monnaie dans l'autre devise, ou rembourser une dette FC en USD ?
-*Recommandation pour la première version : non ; paiement dans la devise de la vente ou de la dette, change séparé.*
-
-**Q6 — Crédit et prix.** Y a-t-il un plafond de crédit, une échéance, des remises ou un prix de gros ? Douze bouteilles vendues à l'unité coûtent 6 000 FC, contre 4 500 FC le paquet : faut-il convertir automatiquement ?
-*Recommandation : ni remise ni plafond au départ, échéance facultative, et une suggestion à l'écran plutôt qu'une conversion automatique.*
-
-**Q7 — Ventes hors connexion.** Que peut faire un vendeur sans réseau, sachant que le serveur peut ensuite refuser la vente alors que la marchandise est partie ?
-*Recommandation : comptant uniquement, reçu provisoire, et résolution des refus par un administrateur ; pas de crédit hors connexion.*
-
-**Q8 — Clôture et vendeur.** Que bloque une clôture oubliée ? Qui valide celle du vendeur ? Le vendeur peut-il encaisser des remboursements ?
-*Recommandation : pas de vente un nouveau jour tant que la caisse précédente est ouverte ; le vendeur compte, l'administrateur valide ; remboursements par le vendeur désactivés par défaut.*
 
 ### Avant la première mise en ligne
 

@@ -22,23 +22,34 @@ Chaque règle indique son état : **en place** ou **prévue** (phase).
 ## Authentification
 
 - **En place dans `supabase/config.jsonc`** : inscription publique et connexion anonyme désactivées, mot de passe d'au moins 10 caractères avec lettres et chiffres. **Ces réglages doivent aussi être appliqués et vérifiés sur chaque projet Supabase hébergé** ; ce n'est pas encore fait.
-- Prévue (Phase 2) : compte désactivé refusé par la base même si son jeton est encore valide.
 
-## Permissions (prévues, Phase 2)
+## Permissions (en place dans les migrations, testées)
 
-Appliquées dans PostgreSQL. SA = super administrateur, A = administrateur, V = vendeur.
+SA = super administrateur, A = administrateur, V = vendeur.
 
 | Action | SA | A | V |
 |---|:-:|:-:|:-:|
-| Consulter le stock, vendre au comptant ou à crédit | ✓ | ✓ | ✓ |
-| Consulter les ventes | toutes | toutes | les siennes |
-| Enregistrer un remboursement | ✓ | ✓ | option, désactivée |
-| Approvisionnements, dépenses, produits et prix | ✓ | ✓ | — |
-| Clôturer une caisse | ✓ | ✓ | participe à la sienne (Q8) |
-| Réouvrir une caisse, annuler une vente | ✓ | Q3 | — |
-| Créer des comptes | tous | vendeurs (proposé) | — |
-| Modifier rôles et permissions | ✓ | — | — |
-| Consulter le journal d'audit | ✓ | — (proposé) | — |
+| Consulter stock, prix, clients et dettes ; créer un client | ✓ | ✓ | ✓ |
+| Vendre au comptant ou à crédit ; ouvrir et compter sa caisse | ✓ | ✓ | ✓ |
+| Consulter ventes, encaissements et caisses | tous | tous | les siens |
+| Encaisser un remboursement | ✓ | ✓ | option, désactivée |
+| Approvisionnements, prix, fournisseurs, ajustements de stock, dépenses | ✓ | ✓ | — |
+| Annuler une opération, transférer des fonds, change, valider une clôture | ✓ | ✓ | — |
+| Créer ou modifier des comptes | tous | vendeurs | — |
+| Rouvrir une caisse, modifier les permissions, lire l'audit | ✓ | — | — |
+
+### Comment la base les applique
+
+1. **Aucun droit d'écriture** sur les tables, pour aucun rôle de l'API, clé secrète comprise. RLS active partout ; les politiques ne concernent que la lecture.
+2. Les écritures passent par des fonctions qui vérifient d'abord le rôle, lu dans `profiles`. Les métadonnées du jeton sont ignorées. Un compte désactivé est refusé immédiatement.
+3. Les fonctions internes sont dans le schéma `private`, non exposé et non exécutable. Toutes les fonctions ont un `search_path` vide.
+4. Les historiques refusent modification et suppression par déclencheur, même pour le propriétaire des tables. Un administrateur du projet Supabase peut toutefois désactiver un déclencheur : l'accès au tableau de bord Supabase doit rester très limité.
+
+### Comptes
+
+- **Premier super administrateur** : `supabase/scripts/premier_super_admin.sql`, exécuté par le propriétaire dans l'éditeur SQL ; refusé s'il en existe déjà un.
+- **Autres comptes** : Edge Function `creer-compte`. PostgreSQL vérifie le droit de l'appelant avant tout usage de la clé secrète, puis à nouveau à la création du profil. Un compte de connexion sans profil n'a accès à rien.
+- La fonction exige des jetons signés par une clé asymétrique ; à vérifier sur le projet Supabase.
 
 ## Signaler une faille
 

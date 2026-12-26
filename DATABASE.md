@@ -1,27 +1,82 @@
 # Base de données
 
-**État : aucune table n'existe.** Le schéma sera conçu en Phase 2, après réponse aux questions Q3 à Q8 de `DECISIONS.md`. Ce document fixe les conventions.
+État : migrations écrites et testées sur PostgreSQL. **Pas encore appliquées à un projet Supabase.**
 
-## Conventions
+## Migrations
 
-| Sujet | Règle |
+| Fichier (`supabase/migrations/`) | Contenu |
 |---|---|
-| Migrations | `supabase/migrations/<horodatage>_<sujet>.sql` ; une migration appliquée n'est jamais réécrite |
-| Identifiants | `uuid`, `gen_random_uuid()` |
-| Dates | `timestamptz` ; journée calculée en `Africa/Kinshasa` |
-| Montants | `numeric(18,2)` ; en CDF, contrainte sans décimale |
-| Devise | `CDF` ou `USD`, toujours à côté du montant |
-| Quantités | `integer`, en bouteilles |
-| Noms | tables en anglais comme dans le cahier des charges |
-| Références lisibles | uniques, attribuées par le serveur |
-| Suppression | aucune cascade sur les données financières ; `ON DELETE RESTRICT` |
+| `…120000_socle` | Droits par défaut, comptes, permissions, audit, idempotence, outils communs |
+| `…120100_tables` | Tables métier, contraintes, index, protection des historiques, produit et prix communiqués |
+| `…120200_administration` | Comptes, permissions, prix, fiches |
+| `…120300_operations` | Stock, ventes, crédits, dépenses, annulations, caisses, contrôle de cohérence |
+| `…120400_securite` | RLS, politiques, droits d'exécution |
 
-## Droits
+Une migration appliquée n'est jamais réécrite : toute évolution est un nouveau fichier.
 
-- Selon la configuration du projet, Supabase peut exposer automatiquement les nouvelles tables à l'API. La première migration retirera ces droits par défaut ; chaque accès sera ensuite accordé explicitement.
-- RLS activée dans la migration qui crée la table. Un test vérifiera qu'aucune table exposée n'en est dépourvue.
-- Fonctions internes dans un schéma non exposé ; seules les opérations prévues sont appelables.
+## Relations principales
 
-## Tables prévues
+```
+products ─┬─ price_history
+          ├─ stock_balances ◄── stock_movements ──► sales / purchases
+          ├─ purchase_items ──► purchases ──► suppliers
+          └─ sale_items ──► sales ──► customers
+                             ├──► credits ◄── payments (remboursement)
+                             └──► payments (à la vente)
+cash_accounts ─┬─ cash_sessions ── cash_closings
+               └─ cash_movements ──► payment / expense / purchase / exchange / closing
+```
 
-Celles du cahier des charges, plus trois ajouts à étudier : soldes de stock (verrou des ventes simultanées), clés d'idempotence, permissions activables.
+## Tables
+
+« Tous » = tout compte actif. « Resp. » = administrateur et super administrateur. Aucune table n'est modifiable directement.
+
+| Table | Rôle | Contraintes notables | Lecture |
+|---|---|---|---|
+| `roles` | Les trois rôles | Liste fixe | Tous |
+| `role_permissions` | Permissions activables | Seule permission : remboursement par le vendeur | Tous |
+| `profiles` | Utilisateurs, liés à `auth.users` | Un profil par compte ; compte lié non supprimable | Soi, resp. |
+| `products` | Produits | Nom unique ; bouteilles par paquet > 0 | Tous |
+| `price_history` | Prix par unité et devise | Ajout seul ; la dernière ligne applicable fait foi | Tous |
+| `stock_balances` | Stock en bouteilles | `>= 0` | Tous |
+| `stock_movements` | Journal du stock | Ajout seul ; motif pour casse, perte, inventaire | Resp. |
+| `suppliers` | Fournisseurs | | Resp. |
+| `purchases`, `purchase_items` | Approvisionnements, en paquets | Coût et devise ensemble | Resp. |
+| `customers` | Clients | | Tous |
+| `sales`, `sale_items` | Ventes, prix copié à la vente | Client obligatoire à crédit ; comptant entièrement payé | Vendeur : les siennes ; resp. |
+| `credits` | Dette née d'une vente | Remboursé ≤ dette ; reste calculé par la base | Tous |
+| `payments` | Encaissements et reçus | Montant > 0 ; remboursement lié à un crédit | Vendeur : les siens ; resp. |
+| `cash_accounts` | Caisses ; sans utilisateur = principale | Une par utilisateur et devise ; solde `>= 0` | Vendeur : les siennes ; resp. |
+| `cash_sessions` | Journée de caisse | Une seule session active par caisse | Idem |
+| `cash_closings` | Clôtures | Écart calculé ; note obligatoire si écart | Idem |
+| `cash_movements` | Journal de caisse | Ajout seul ; positif = entrée | Idem |
+| `expense_categories`, `expenses` | Dépenses | | Resp. |
+| `currency_exchanges` | Change | Devises différentes ; taux en CDF pour 1 USD | Resp. |
+| `audit_logs` | Qui a fait quoi, et quand | Ajout seul | Super admin. |
+| `private.idempotency_keys` | Opérations déjà reçues | Clé unique | Personne |
+| `private.reference_counters` | Numérotation continue | | Personne |
+
+Par rapport au cahier des charges : `exchange_rates` devient `currency_exchanges`, car le taux est saisi à chaque opération ; `stock_balances`, `cash_accounts`, `role_permissions`, `expense_categories` et les deux tables `private` sont ajoutées.
+
+## Fonctions de l'API
+
+Les opérations financières et de stock prennent en premier `p_cle`, un UUID créé par le client et **conservé en cas de nouvel essai**.
+
+| Domaine | Fonctions |
+|---|---|
+| Ventes | `enregistrer_vente`, `enregistrer_remboursement`, `annuler_vente`, `annuler_remboursement` |
+| Stock | `enregistrer_approvisionnement`, `annuler_approvisionnement`, `ajuster_stock` |
+| Caisse | `ouvrir_caisse`, `compter_caisse`, `renvoyer_comptage`, `valider_cloture`, `rouvrir_caisse`, `transferer_fonds`, `mouvement_externe`, `enregistrer_change` |
+| Dépenses | `enregistrer_depense`, `annuler_depense`, `enregistrer_categorie_depense` |
+| Fiches et prix | `enregistrer_client`, `enregistrer_fournisseur`, `definir_prix` |
+| Administration | `verifier_creation_compte`, `creer_profil`, `modifier_compte`, `definir_permission`, `controler_coherence` |
+
+Un refus métier renvoie un message en français (`message`) et un code stable (`details`), par exemple `stock_insuffisant`. Un défaut de droits renvoie le code SQL `42501`.
+
+## Règles pour les développeurs
+
+- **Montants** : `numeric(18,2)`. Les fonctions les renvoient en texte ; pour lire une table, demander `total::text`, car le JSON les convertirait en nombres flottants.
+- **Dates** : `timestamptz` ; la journée se calcule avec `private.jour()` (Kinshasa).
+- **Verrous** : ordre décrit en tête de `…120300_operations`. Le respecter évite les interblocages.
+- **Nouvelle table** : activer la RLS, retirer les droits, ajouter une politique de lecture. Les tests échouent sinon.
+- **Contrôle** : `controler_coherence()` recalcule stock, caisses et dettes depuis les journaux ; aucune ligne = tout concorde.
