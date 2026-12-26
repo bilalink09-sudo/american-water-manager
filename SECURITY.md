@@ -54,9 +54,10 @@ SA = super administrateur, A = administrateur, V = vendeur.
 - **Premier super administrateur** : `supabase/scripts/premier_super_admin.sql`, exécuté par le propriétaire dans l'éditeur SQL ; refusé s'il en existe déjà un.
 - **Autres comptes** : Edge Function `comptes`. PostgreSQL vérifie le droit de l'appelant avant tout usage de la clé secrète, puis à nouveau à la création du profil. Un compte de connexion sans profil n'a accès à rien.
 - **Mot de passe provisoire** : généré par la fonction, montré une seule fois, conservé nulle part en clair. Tant qu'il n'est pas remplacé, la base refuse toute lecture et toute opération ; elle vérifie par une empreinte qu'il a vraiment changé.
-- **Réinitialisation** : le compte est bloqué avant le changement ; si une étape échoue, il reste bloqué et il suffit de recommencer. À vérifier sur Supabase : la fermeture des sessions déjà ouvertes de la personne.
+- **Réinitialisation** : le compte est bloqué avant le changement ; si une étape échoue, il reste bloqué et il suffit de recommencer. Vérifié sur Supabase : l'accès cesse immédiatement et la session ouverte ne peut plus être renouvelée.
 - **Super administrateur unique qui perd son mot de passe** : seule solution, le tableau de bord Supabase. Prévoir un second super administrateur de confiance.
-- La fonction exige des jetons signés par une clé asymétrique ; à vérifier sur le projet Supabase.
+- La fonction exige des jetons signés par une clé asymétrique (vérifié sur le projet de test : ES256).
+- L'avertissement Supabase « Signed-In Users Can Execute SECURITY DEFINER Function » est attendu : ces fonctions sont la seule voie d'écriture et vérifient elles-mêmes le rôle.
 
 ## Signaler une faille
 

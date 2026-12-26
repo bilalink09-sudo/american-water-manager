@@ -7,10 +7,10 @@ Chaque phase se termine par des tests exécutés, la mise à jour des documents 
 | Phase | Lot de travail | Dépend de | État |
 |---|---|---|---|
 | 0. Audit | Inspection, architecture, risques, plan | — | **Terminée** |
-| 1. Fondation | Structure, configuration test/production, contrôles automatiques, SECURITY.md et DATABASE.md | Q2 | **En cours** : dépôt prêt ; reste la connexion à un vrai projet Supabase de test |
-| 2. Base et sécurité | Schéma complet, RLS, fonctions transactionnelles, super administrateur | Q3 à Q8 | **Réalisée et testée sur PostgreSQL** ; reste à appliquer et vérifier sur Supabase |
-| 3. Authentification et interface | Connexion, navigation par rôle, composants, tableau de bord initial | Q9 | **Réalisée et testée** ; reste l'essai sur Supabase |
-| 4. Produits et stock | Prix, fournisseurs, approvisionnements, mouvements | Phase 3 | **Réalisée et testée** ; reste l'essai sur Supabase |
+| 1. Fondation | Structure, configuration test/production, contrôles automatiques, SECURITY.md et DATABASE.md | Q2 | **Réalisée** : projet Supabase de test `american-water-test` en service |
+| 2. Base et sécurité | Schéma complet, RLS, fonctions transactionnelles, super administrateur | Q3 à Q8 | **Réalisée et testée**, y compris sur Supabase ; reste le compte super administrateur du propriétaire |
+| 3. Authentification et interface | Connexion, navigation par rôle, composants, tableau de bord initial | Q9 | **Réalisée et testée**, y compris sur Supabase ; restent les réglages de connexion du projet |
+| 4. Produits et stock | Prix, fournisseurs, approvisionnements, mouvements | Phase 3 | **Réalisée et testée** ; base installée sur Supabase |
 | 5. Ventes et crédits | Ventes, clients, créances, remboursements, reçus | Q10 | À faire |
 | 6. Caisse | Sessions, dépenses, change, clôtures, écarts | Phase 5 | À faire |
 | 7. Administration | Utilisateurs, rapports, audit | Phase 6 | À faire |

@@ -15,6 +15,8 @@
 | `…140000_mots_de_passe_provisoires` | Changement obligatoire du mot de passe provisoire |
 | `…150000_produits_et_inventaire` | Fiche produit, inventaire physique |
 
+Le projet de test a reçu ces migrations par le connecteur Supabase : mêmes noms et même contenu (empreintes comparées), mais numéros de version différents. Avant d'utiliser `supabase db push` sur ce projet, aligner son historique avec `supabase migration repair`.
+
 Une migration appliquée n'est jamais réécrite : toute évolution est un nouveau fichier.
 
 ## Relations principales

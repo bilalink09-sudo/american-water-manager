@@ -1,5 +1,16 @@
 # Rapport de tests
 
+## Vrai projet Supabase de test — 26 décembre 2026
+
+`tests/reel/supabase.test.mjs` : 2 réussis sur 2, avec le vrai service de connexion, la vraie API et la vraie Edge Function.
+
+- Contenu des 8 migrations identique au dépôt ; RLS active sur les 23 tables ; aucun droit pour un visiteur ou pour `service_role`.
+- Compte créé depuis l'écran, blocage jusqu'au changement du mot de passe provisoire, puis réinitialisation : accès coupé aussitôt, session non renouvelable.
+- Vendeur : lectures interdites vides, écritures directes et opérations de responsable refusées.
+- Dix envois simultanés de la même vente : une seule comptée ; contrôle de cohérence sans anomalie.
+
+Pas encore vérifié : les réglages de connexion du projet (**inscription publique encore ouverte** au moment de l'essai, longueur du mot de passe) et les autres écrans de la Phase 4 sur ce projet.
+
 ## Phase 4 — 26 décembre 2026
 
 | Contrôle | Résultat |
@@ -54,6 +65,6 @@ Configuration, formats, masquage du journal, démarrage dans un sous-dossier sou
 
 ## Non testé
 
-- **Tout ce qui dépend d'un vrai Supabase** : migrations appliquées, connexion, API REST, Edge Function `comptes` (seule sa logique est testée, avec des clients simulés).
+- Les réglages de connexion du projet Supabase (voir plus haut).
 - Déploiement réel sur GitHub Pages.
 - Coupure réseau depuis l'application (Phase 8), Safari, Firefox, appareils physiques.

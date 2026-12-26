@@ -64,8 +64,7 @@ La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 
 ### Pour terminer la Phase 1
 
-**Q2 — Quel compte et quelle offre Supabase ?** Il faut un projet de test maintenant et un projet de production plus tard.
-*Recommandation : offre gratuite pour le test ; offre Pro au moment de la production.* L'offre Pro est une dépense mensuelle, à approuver le moment venu.
+**Q2 — Supabase.** Projet de test `american-water-test` créé le 26/12/2026 avec l'accord du propriétaire (offre gratuite, Paris). Reste à décider : l'offre du projet de production.
 
 ### Avant la première mise en ligne
 

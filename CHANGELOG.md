@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### 2026-12-26 — Projet Supabase de test
+- Migrations et Edge Function `comptes` installées sur `american-water-test`.
+- Essai automatisé sur le vrai service : `tests/reel/supabase.test.mjs`.
+
 ### 2026-12-26 — Phase 4 et fin de la Phase 3
 - Mots de passe provisoires imposés par la base ; écran Utilisateurs (création, réinitialisation, désactivation).
 - Écrans Produits et prix, Fournisseurs, Approvisionnements, Stock (mouvements, casse, perte, inventaire, contrôle de cohérence).
