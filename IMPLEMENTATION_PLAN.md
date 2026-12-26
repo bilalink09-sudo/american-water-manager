@@ -1,5 +1,7 @@
 # Plan d'implémentation
 
+La création, la désactivation et la réinitialisation des comptes, prévues en Phase 7, ont été avancées en Phase 3 avec la règle Q9. La Phase 7 ajoutera le changement de rôle et les permissions.
+
 Chaque phase se termine par des tests exécutés, la mise à jour des documents et une validation du propriétaire.
 
 | Phase | Lot de travail | Dépend de | État |
@@ -7,8 +9,8 @@ Chaque phase se termine par des tests exécutés, la mise à jour des documents 
 | 0. Audit | Inspection, architecture, risques, plan | — | **Terminée** |
 | 1. Fondation | Structure, configuration test/production, contrôles automatiques, SECURITY.md et DATABASE.md | Q2 | **En cours** : dépôt prêt ; reste la connexion à un vrai projet Supabase de test |
 | 2. Base et sécurité | Schéma complet, RLS, fonctions transactionnelles, super administrateur | Q3 à Q8 | **Réalisée et testée sur PostgreSQL** ; reste à appliquer et vérifier sur Supabase |
-| 3. Authentification et interface | Connexion, navigation par rôle, composants, tableau de bord initial | Q9 | **Réalisée et testée** ; restent la réinitialisation du mot de passe (Q9) et l'essai sur Supabase |
-| 4. Produits et stock | Prix, fournisseurs, approvisionnements, mouvements | Phase 3 | À faire |
+| 3. Authentification et interface | Connexion, navigation par rôle, composants, tableau de bord initial | Q9 | **Réalisée et testée** ; reste l'essai sur Supabase |
+| 4. Produits et stock | Prix, fournisseurs, approvisionnements, mouvements | Phase 3 | **Réalisée et testée** ; reste l'essai sur Supabase |
 | 5. Ventes et crédits | Ventes, clients, créances, remboursements, reçus | Q10 | À faire |
 | 6. Caisse | Sessions, dépenses, change, clôtures, écarts | Phase 5 | À faire |
 | 7. Administration | Utilisateurs, rapports, audit | Phase 6 | À faire |

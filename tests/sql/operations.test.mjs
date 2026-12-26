@@ -202,6 +202,31 @@ describe('scénarios', { concurrency: false }, () => {
     await sansEffet(() => admin.rpc('enregistrer_approvisionnement', { p_cle: uuid(), p_items: articles(1, 3) }), 'articles_invalides');
   });
 
+  test('inventaire : écart calculé, refusé si le stock a bougé', async () => {
+    const stock = await b.stock();
+    const inventorier = (compte, attendu, cle = uuid()) => admin.rpc('inventorier_stock',
+      { p_cle: cle, p_product_id: b.produit, p_counted: compte, p_expected: attendu, p_reason: 'Inventaire mensuel' });
+    assert.equal((await inventorier(stock - 3, stock)).ecart, -3);
+    assert.equal(await b.stock(), stock - 3);
+    await sansEffet(() => inventorier(stock, stock), 'stock_modifie');
+    await sansEffet(() => inventorier(-1, stock - 3), 'quantite_invalide');
+    assert.equal((await inventorier(stock - 3, stock - 3)).ecart, 0); // conforme : aucun mouvement
+    assert.equal((await inventorier(stock, stock - 3)).ecart, 3);
+  });
+
+  test('fiche produit : création, taille figée, désactivation seulement sans stock', async () => {
+    const id = uuid();
+    const enregistrer = (p) => admin.rpc('enregistrer_produit', { p_id: id, p_name: 'Bidon', p_bottles_per_pack: 6, p_active: true, ...p });
+    await enregistrer();
+    await enregistrer(); // renvoi sans doublon
+    await sansEffet(() => enregistrer({ p_bottles_per_pack: 12 }), 'paquet_fige');
+    await sansEffet(() => enregistrer({ p_id: uuid(), p_name: 'american water' }), 'nom_existant');
+    await sansEffet(() => enregistrer({ p_id: uuid(), p_name: 'Autre', p_bottles_per_pack: 0 }), 'paquet_invalide');
+    await sansEffet(() => admin.rpc('enregistrer_produit', { p_id: b.produit, p_name: 'American Water', p_bottles_per_pack: 12, p_active: false }), 'stock_restant');
+    await enregistrer({ p_active: false });
+    await sansEffet(() => admin.rpc('enregistrer_approvisionnement', { p_cle: uuid(), p_items: [{ product_id: id, packs: 1 }] }), 'articles_invalides');
+  });
+
   test('les soldes concordent avec les journaux et les références se suivent', async () => {
     assert.deepEqual(await b.anomalies(), []);
     for (const table of ['sales', 'payments', 'purchases', 'expenses']) {

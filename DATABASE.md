@@ -12,6 +12,8 @@
 | `…120300_operations` | Stock, ventes, crédits, dépenses, annulations, caisses, contrôle de cohérence |
 | `…120400_securite` | RLS, politiques, droits d'exécution |
 | `…130000_session_et_tableau_de_bord` | Compte de l'appelant, connexions, chiffres du jour |
+| `…140000_mots_de_passe_provisoires` | Changement obligatoire du mot de passe provisoire |
+| `…150000_produits_et_inventaire` | Fiche produit, inventaire physique |
 
 Une migration appliquée n'est jamais réécrite : toute évolution est un nouveau fichier.
 
@@ -55,9 +57,10 @@ cash_accounts ─┬─ cash_sessions ── cash_closings
 | `currency_exchanges` | Change | Devises différentes ; taux en CDF pour 1 USD | Resp. |
 | `audit_logs` | Qui a fait quoi, et quand | Ajout seul | Super admin. |
 | `private.idempotency_keys` | Opérations déjà reçues | Clé unique | Personne |
+| `private.provisional_passwords` | Empreinte du mot de passe provisoire, jusqu'à son remplacement | Une par compte | Personne |
 | `private.reference_counters` | Numérotation continue | | Personne |
 
-Par rapport au cahier des charges : `exchange_rates` devient `currency_exchanges`, car le taux est saisi à chaque opération ; `stock_balances`, `cash_accounts`, `role_permissions`, `expense_categories` et les deux tables `private` sont ajoutées.
+Par rapport au cahier des charges : `exchange_rates` devient `currency_exchanges`, car le taux est saisi à chaque opération ; `stock_balances`, `cash_accounts`, `role_permissions`, `expense_categories` et les tables `private` sont ajoutées.
 
 ## Fonctions de l'API
 
@@ -66,12 +69,12 @@ Les opérations financières et de stock prennent en premier `p_cle`, un UUID cr
 | Domaine | Fonctions |
 |---|---|
 | Ventes | `enregistrer_vente`, `enregistrer_remboursement`, `annuler_vente`, `annuler_remboursement` |
-| Stock | `enregistrer_approvisionnement`, `annuler_approvisionnement`, `ajuster_stock` |
+| Stock | `enregistrer_approvisionnement`, `annuler_approvisionnement`, `ajuster_stock`, `inventorier_stock` |
 | Caisse | `ouvrir_caisse`, `compter_caisse`, `renvoyer_comptage`, `valider_cloture`, `rouvrir_caisse`, `transferer_fonds`, `mouvement_externe`, `enregistrer_change` |
 | Dépenses | `enregistrer_depense`, `annuler_depense`, `enregistrer_categorie_depense` |
-| Fiches et prix | `enregistrer_client`, `enregistrer_fournisseur`, `definir_prix` |
+| Fiches et prix | `enregistrer_client`, `enregistrer_fournisseur`, `enregistrer_produit`, `definir_prix` |
 | Session et accueil | `ma_session`, `signaler_connexion`, `tableau_de_bord` (filtré par la RLS de l'appelant) |
-| Administration | `verifier_creation_compte`, `creer_profil`, `modifier_compte`, `definir_permission`, `controler_coherence` |
+| Administration | `verifier_creation_compte`, `creer_profil`, `modifier_compte`, `commencer_reinitialisation`, `terminer_reinitialisation`, `confirmer_mot_de_passe`, `definir_permission`, `controler_coherence` |
 
 Un refus métier renvoie un message en français (`message`) et un code stable (`details`), par exemple `stock_insuffisant`. Un défaut de droits renvoie le code SQL `42501`.
 

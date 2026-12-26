@@ -1,21 +1,14 @@
 import test, { after, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { randomUUID as uuid } from 'node:crypto';
-import { BASE, creerServeur } from '../../scripts/serveur.mjs';
-import { creerSupabaseLocal, MOT_DE_PASSE, URL_SUPABASE } from '../outils/supabase-local.mjs';
+import { CONFIG, preparer } from '../outils/navigateur.mjs';
+import { MOT_DE_PASSE } from '../outils/supabase-local.mjs';
 
-// `require` permet d'utiliser aussi un Playwright installé hors du projet.
-const { chromium } = createRequire(import.meta.url)('playwright');
-const CONFIG = { environnement: 'test', supabaseUrl: URL_SUPABASE, supabaseClePublique: 'sb_publishable_exemple' };
-let supabase, base, serveur, navigateur, adresse;
+let essai, supabase, base, ouvrir, connecter, titre, carte, menu;
 
 before(async () => {
-  serveur = creerServeur();
-  await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
-  adresse = `http://127.0.0.1:${serveur.address().port}${BASE}`;
-  [supabase, navigateur] = await Promise.all([creerSupabaseLocal(), chromium.launch()]);
-  ({ base } = supabase);
+  essai = await preparer();
+  ({ supabase, base, ouvrir, connecter, titre, carte, menu } = essai);
   const { admin, vendeur } = base;
   // Un nom piégé vérifie que les données ne deviennent jamais du HTML.
   await base.sql(`update public.profiles set full_name = '<img src=x onerror=alert(1)>' where id = $1`, [base.vendeur2.id]);
@@ -29,34 +22,7 @@ before(async () => {
   await admin.rpc('enregistrer_client', { p_id: client, p_name: 'Client' });
   await vendre(base.vendeur2, { p_kind: 'credit', p_customer_id: client, p_paid: 1000, p_items: [{ product_id: base.produit, packs: 1 }], p_expected_total: 4500 });
 });
-after(async () => {
-  await navigateur?.close();
-  serveur?.close();
-  await supabase?.fermer();
-});
-
-async function ouvrir({ config = CONFIG, taille = { width: 1366, height: 768 }, chemin = '' } = {}) {
-  const contexte = await navigateur.newContext({ viewport: taille });
-  const page = await contexte.newPage();
-  page.setDefaultTimeout(8000);
-  const erreurs = [];
-  page.on('pageerror', (e) => erreurs.push(e.message));
-  page.on('console', (m) => /Content Security Policy/.test(m.text()) && erreurs.push(m.text()));
-  await page.route('**/config.json', (r) => (config ? r.fulfill({ json: config }) : r.fulfill({ status: 404, body: '' })));
-  await page.route(`${URL_SUPABASE}/**`, supabase.repondre);
-  await page.goto(adresse + chemin);
-  return { page, erreurs, fermer: () => contexte.close() };
-}
-
-async function connecter(page, utilisateur, motDePasse = MOT_DE_PASSE) {
-  await page.getByLabel('Adresse e-mail').fill(await supabase.email(utilisateur));
-  await page.getByLabel('Mot de passe').fill(motDePasse);
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-}
-const titre = (page, texte) => page.getByRole('heading', { level: 1, name: texte }).waitFor();
-const carte = (page, nom) => page.locator('section.carte').filter({ has: page.getByRole('heading', { name: nom, exact: true }) })
-  .innerText().then((t) => t.replaceAll('\u00a0', ' '));
-const menu = (page) => page.locator('nav li').allInnerTexts().then((l) => l.map((t) => t.split('\n')[0]));
+after(() => essai?.fermer());
 
 describe('application', { concurrency: false }, () => {
   test('responsable : connexion auditée, menu complet et chiffres exacts', async () => {
@@ -84,7 +50,7 @@ describe('application', { concurrency: false }, () => {
     assert.deepEqual(await menu(page), ['Tableau de bord', 'Ventes', 'Clients et crédits', 'Stock', 'Caisse', 'Mon compte']);
     assert.match(await carte(page, 'Mes ventes du jour'), /3 500 FC[^]*1 vente/);
     assert.equal(await page.getByRole('heading', { name: 'Dépenses du jour' }).count(), 0);
-    await page.goto(`${adresse}#/audit`);
+    await page.goto(`${essai.adresse}#/audit`);
     await page.getByText('ne vous est pas accessible').waitFor();
     await fermer();
   });
@@ -93,7 +59,7 @@ describe('application', { concurrency: false }, () => {
     const { page, fermer } = await ouvrir({ config: { ...CONFIG, environnement: 'production' } });
     await connecter(page, base.vendeur);
     await titre(page, 'Tableau de bord');
-    assert.deepEqual(await menu(page), ['Tableau de bord', 'Mon compte']);
+    assert.deepEqual(await menu(page), ['Tableau de bord', 'Stock', 'Mon compte']);
     assert.equal(await page.locator('.bandeau-test').count(), 0);
     await fermer();
   });
@@ -124,8 +90,6 @@ describe('application', { concurrency: false }, () => {
     // Désactivé pendant qu'il travaille : écarté dès la page suivante.
     await base.superAdmin.rpc('modifier_compte', { p_user_id: ancien.id, p_full_name: 'Ancien', p_role: 'seller', p_active: false });
     await page.getByRole('link', { name: 'Mon compte' }).click();
-    await titre(page, 'Mon compte');
-    await page.getByRole('link', { name: 'Tableau de bord' }).click();
     await page.getByText('Votre compte est désactivé').waitFor();
     await fermer();
   });

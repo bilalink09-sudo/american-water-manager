@@ -78,7 +78,7 @@ describe('permissions', { concurrency: false }, () => {
     const permises = ['ouvrir_caisse', 'compter_caisse', 'enregistrer_vente', 'enregistrer_client', 'enregistrer_remboursement',
       'ma_session', 'signaler_connexion', 'tableau_de_bord'];
     const api = await appelsApi(permises);
-    assert.equal(api.length, 21);
+    assert.equal(api.length, 26);
     for (const f of api) await assert.rejects(vendeur.lire(f.requete), refus('acces_refuse'), f.nom);
   });
 
@@ -157,6 +157,38 @@ describe('permissions', { concurrency: false }, () => {
     await assert.rejects(creer(superAdmin, 'admin'), refus('profil_existant'));
     await modifier(admin, vendeur2, 'seller', false);
     await assert.rejects(b.sql("select private.creer_premier_super_admin('x@y.z', 'Pirate')"), refus('deja_cree'));
+  });
+
+  test('mot de passe provisoire : aucun accès avant un vrai changement', async () => {
+    const id = await b.connexion();
+    await admin.rpc('creer_profil', { p_user_id: id, p_full_name: 'Nouveau', p_role: 'seller' });
+    const u = b.utilisateur(id);
+    const bloque = async () => {
+      assert.equal((await u.rpc('ma_session')).mot_de_passe_provisoire, true);
+      assert.deepEqual(await u.lire('select * from public.products'), []);
+      await assert.rejects(u.rpc('ouvrir_caisse', { p_currency: 'CDF' }), refus('acces_refuse'));
+      await assert.rejects(u.rpc('confirmer_mot_de_passe'), refus('mot_de_passe_inchange'));
+    };
+    await bloque();
+    await b.changerMotDePasse(id);
+    await u.rpc('confirmer_mot_de_passe');
+    await u.rpc('ouvrir_caisse', { p_currency: 'CDF' });
+    await assert.rejects(u.rpc('confirmer_mot_de_passe'), refus('acces_refuse'));
+
+    // Réinitialisation : bloqué dès la première étape, même si la suite échoue.
+    await admin.rpc('commencer_reinitialisation', { p_user_id: id });
+    await b.changerMotDePasse(id);
+    await assert.rejects(u.rpc('confirmer_mot_de_passe'), refus('reinitialisation_inachevee'));
+    await admin.rpc('terminer_reinitialisation', { p_user_id: id });
+    await bloque();
+
+    const reinitialiser = (qui, cible) => qui.rpc('commencer_reinitialisation', { p_user_id: cible });
+    await assert.rejects(reinitialiser(admin, superAdmin.id), refus('acces_refuse'));
+    await assert.rejects(reinitialiser(admin, admin.id), refus('acces_refuse'));
+    await assert.rejects(reinitialiser(superAdmin, superAdmin.id), refus('compte_personnel'));
+    await assert.rejects(reinitialiser(superAdmin, uuid()), refus('compte_introuvable'));
+    const [{ n }] = await b.sql("select count(*) n from public.audit_logs where action = 'compte.reinitialisation' and entity_id = $1", [id]);
+    assert.equal(n, 1);
   });
 
   test('un jeton falsifiant un rôle dans ses métadonnées ne change rien', async () => {

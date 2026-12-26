@@ -42,6 +42,8 @@ Non modifiables sans accord du propriétaire.
 | Q7 | Hors connexion : comptant seulement, reçu provisoire, refus résolus par un administrateur. |
 | Q8 | Pas de vente un nouveau jour tant que la caisse précédente n'est pas clôturée. Le vendeur compte, un responsable valide. Remboursements par le vendeur désactivés par défaut. |
 
+**26/12/2026 — Q9, mot de passe oublié : mot de passe provisoire.** Généré par l'application, différent à chaque fois, montré une seule fois au responsable, à changer avant toute autre action. Un administrateur le fait pour les vendeurs, le super administrateur pour tous les autres. Chaque réinitialisation est auditée.
+
 ## 4. Précisions confirmées par le propriétaire (26/12/2026)
 
 Points que le cahier des charges ne tranchait pas.
@@ -72,6 +74,5 @@ La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 
 ### Plus tard
 
-**Q9 (pour terminer la Phase 3) — Mot de passe oublié.** La connexion se fait par adresse e-mail. Chaque employé en a-t-il une à lui ? *Recommandation : un responsable donne un mot de passe provisoire, à changer à la première connexion ; pas d'e-mail automatique, qui demanderait un service d'envoi. Un administrateur réinitialise seulement des vendeurs, comme en P1.*
 
 **Q10 (Phase 5) — Impression.** Quel modèle d'imprimante, quelle largeur (58 ou 80 mm), depuis quel appareil ? Quelles mentions légales sur le reçu ?

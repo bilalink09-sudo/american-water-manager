@@ -1,4 +1,4 @@
-import { champ, formulaire, message } from '../ui/composants.js';
+import { bouton, champ, formulaire, message } from '../ui/composants.js';
 import { h } from '../ui/dom.js';
 
 export function pageConnexion({ session, avis, surSucces }) {
@@ -19,4 +19,32 @@ export function pageConnexion({ session, avis, surSucces }) {
         },
       }),
       h('p', { class: 'aide' }, 'Mot de passe oublié ? Adressez-vous à un responsable.')));
+}
+
+/** Première connexion ou réinitialisation : aucune autre action n'est possible avant. */
+export function pageNouveauMotDePasse({ session, surSucces, quitter }) {
+  return h('main', { class: 'connexion' },
+    h('div', { class: 'carte' },
+      h('h1', {}, 'Choisissez votre mot de passe'),
+      h('p', {}, `Bonjour ${session.compte.nom}. Votre mot de passe actuel est provisoire : remplacez-le pour continuer.`),
+      formulaire({
+        champs: champsNouveauMotDePasse(),
+        bouton: 'Enregistrer mon mot de passe',
+        envoyer: async (valeurs) => {
+          await session.choisirMotDePasse(verifierConfirmation(valeurs));
+          surSucces();
+        },
+      }),
+      bouton('Se déconnecter', quitter, 'large')));
+}
+
+export const champsNouveauMotDePasse = () => [
+  champ({ libelle: 'Nouveau mot de passe', nom: 'nouveau', type: 'password', autocomplete: 'new-password', minlength: 10,
+    aide: 'Au moins 10 caractères, avec des lettres et des chiffres.' }),
+  champ({ libelle: 'Confirmer le nouveau mot de passe', nom: 'confirmation', type: 'password', autocomplete: 'new-password' }),
+];
+
+export function verifierConfirmation({ nouveau, confirmation }) {
+  if (nouveau !== confirmation) throw new Error('Les deux nouveaux mots de passe sont différents.');
+  return nouveau;
 }

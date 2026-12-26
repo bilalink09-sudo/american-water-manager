@@ -26,12 +26,12 @@ export function formaterMontant(montant, devise) {
 const accorder = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 /** 125 → « 10 paquets et 5 bouteilles » */
-export function formaterStock(bouteilles) {
+export function formaterStock(bouteilles, parPaquet = BOUTEILLES_PAR_PAQUET) {
   if (!Number.isSafeInteger(bouteilles) || bouteilles < 0) {
     throw new RangeError('Le stock doit être un nombre entier positif ou nul');
   }
-  const paquets = Math.floor(bouteilles / BOUTEILLES_PAR_PAQUET);
-  const reste = bouteilles % BOUTEILLES_PAR_PAQUET;
+  const paquets = Math.floor(bouteilles / parPaquet);
+  const reste = bouteilles % parPaquet;
   if (paquets === 0) return accorder(reste, 'bouteille');
   if (reste === 0) return accorder(paquets, 'paquet');
   return `${accorder(paquets, 'paquet')} et ${accorder(reste, 'bouteille')}`;
@@ -48,3 +48,23 @@ export function formaterDate(iso) {
 
 /** Date sans heure « 2026-12-26 » → « 26/12/2026 », sans décalage de fuseau. */
 export const formaterJour = (jour) => jour.split('-').reverse().join('/');
+
+/** Saisie « 10 500 » ou « 12,50 » → texte décimal pour le serveur. Aucun passage par un nombre flottant. */
+export function lireMontant(saisie, devise) {
+  const texte = saisie.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+  const motif = DEVISES[devise].decimales ? /^\d{1,15}(\.\d{1,2})?$/ : /^\d{1,15}$/;
+  if (!motif.test(texte) || !/[1-9]/.test(texte)) {
+    throw new Error(devise === 'CDF' ? 'Montant invalide : indiquez un nombre entier de francs.' : 'Montant invalide.');
+  }
+  return texte;
+}
+
+/** Saisie d'une quantité entière ; vide = 0. */
+export function lireQuantite(saisie) {
+  const texte = saisie.replace(/[\s\u00a0\u202f]/g, '');
+  if (!/^\d{0,6}$/.test(texte)) throw new Error('Quantité invalide : indiquez un nombre entier.');
+  return Number(texte);
+}
+
+/** Champ date-heure du formulaire, saisi à l'heure de Kinshasa (UTC+1 toute l'année). */
+export const lireDateHeure = (saisie) => (saisie ? `${saisie}:00+01:00` : null);

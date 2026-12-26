@@ -1,5 +1,15 @@
 # Rapport de tests
 
+## Phase 4 — 26 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur, Chromium 159 | 20 réussis sur 20 |
+| Tests SQL | 41 réussis sur 41 |
+| Tests unitaires | 19 réussis sur 19 |
+
+Parcours ajoutés : fournisseur, réception de 50 paquets, **réponse du serveur perdue puis nouvel essai sans doublon**, réception payée puis annulée, casse, inventaire refusé si le stock a bougé, liste longue sans ligne perdue, prix FC et USD, vue du vendeur, cycle complet d'un compte avec mot de passe provisoire, affichage à 320 px.
+
 ## Phase 3 — 26 décembre 2026
 
 | Contrôle | Résultat |
@@ -44,6 +54,6 @@ Configuration, formats, masquage du journal, démarrage dans un sous-dossier sou
 
 ## Non testé
 
-- **Tout ce qui dépend d'un vrai Supabase** : migrations appliquées, connexion, API REST, Edge Function `creer-compte` (seule sa logique est testée, avec des clients simulés).
+- **Tout ce qui dépend d'un vrai Supabase** : migrations appliquées, connexion, API REST, Edge Function `comptes` (seule sa logique est testée, avec des clients simulés).
 - Déploiement réel sur GitHub Pages.
 - Coupure réseau depuis l'application (Phase 8), Safari, Firefox, appareils physiques.

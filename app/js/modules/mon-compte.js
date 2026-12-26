@@ -1,4 +1,5 @@
 import { champ, formulaire } from '../ui/composants.js';
+import { champsNouveauMotDePasse, verifierConfirmation } from './connexion.js';
 import { h } from '../ui/dom.js';
 
 export function afficher({ session }) {
@@ -11,14 +12,11 @@ export function afficher({ session }) {
       formulaire({
         champs: [
           champ({ libelle: 'Mot de passe actuel', nom: 'ancien', type: 'password', autocomplete: 'current-password' }),
-          champ({ libelle: 'Nouveau mot de passe', nom: 'nouveau', type: 'password', autocomplete: 'new-password', minlength: 10,
-            aide: 'Au moins 10 caractères, avec des lettres et des chiffres.' }),
-          champ({ libelle: 'Confirmer le nouveau mot de passe', nom: 'confirmation', type: 'password', autocomplete: 'new-password' }),
+          ...champsNouveauMotDePasse(),
         ],
         bouton: 'Changer le mot de passe',
-        envoyer: async ({ ancien, nouveau, confirmation }) => {
-          if (nouveau !== confirmation) throw new Error('Les deux nouveaux mots de passe sont différents.');
-          await session.changerMotDePasse(ancien, nouveau);
+        envoyer: async (valeurs) => {
+          await session.changerMotDePasse(valeurs.ancien, verifierConfirmation(valeurs));
           return 'Mot de passe modifié.';
         },
       })));

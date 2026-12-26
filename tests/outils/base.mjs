@@ -16,7 +16,7 @@ export const uuid = randomUUID;
 /** Reproduit ce que Supabase fournit : rôles, schéma auth, droits par défaut trop larges. */
 const SIMULATION_SUPABASE = `
   create schema auth;
-  create table auth.users (id uuid primary key, email text unique);
+  create table auth.users (id uuid primary key, email text unique, encrypted_password text not null default gen_random_uuid()::text);
   create function auth.uid() returns uuid language sql stable as
     $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
 `;
@@ -124,7 +124,7 @@ export async function creerBase() {
   let numero = 0;
   async function connexion() {
     const id = uuid();
-    await sql('insert into auth.users values ($1, $2)', [id, `u${numero += 1}@test.invalid`]);
+    await sql('insert into auth.users (id, email) values ($1, $2)', [id, `u${numero += 1}@test.invalid`]);
     return id;
   }
 
@@ -132,10 +132,15 @@ export async function creerBase() {
   const email = (await sql('select email from auth.users where id = $1', [idSuper]))[0].email;
   await sql("select private.creer_premier_super_admin($1, 'Super')", [email]);
   const superAdmin = utilisateur(idSuper);
+  const changerMotDePasse = (id) => sql('update auth.users set encrypted_password = gen_random_uuid()::text where id = $1', [id]);
+  /** Compte prêt à travailler : le mot de passe provisoire a déjà été remplacé. */
   async function creer(role) {
     const id = await connexion();
     await superAdmin.rpc('creer_profil', { p_user_id: id, p_full_name: `Compte ${role}`, p_role: role });
-    return utilisateur(id);
+    await changerMotDePasse(id);
+    const u = utilisateur(id);
+    await u.rpc('confirmer_mot_de_passe');
+    return u;
   }
 
   /** Adresse de connexion pour un autre programme (PostgREST). */
@@ -146,7 +151,7 @@ export async function creerBase() {
 
   return {
     adresse,
-    sql, connexion, utilisateur, creer, superAdmin,
+    sql, connexion, changerMotDePasse, utilisateur, creer, superAdmin,
     admin: await creer('admin'),
     vendeur: await creer('seller'),
     vendeur2: await creer('seller'),

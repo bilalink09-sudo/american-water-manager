@@ -2,14 +2,15 @@ import { chargerConfig, ErreurConfiguration } from './core/config.js';
 import { journaliserErreur } from './core/journal.js';
 import { pagesAutorisees, trouverPage } from './core/navigation.js';
 import { creerSession } from './core/session.js';
-import { appeler, creerClient, ErreurApi } from './core/supabase.js';
-import { pageConnexion } from './modules/connexion.js';
+import { appeler, creerClient, creerOperation, ErreurApi, gererComptes, lire } from './core/supabase.js';
+import { pageConnexion, pageNouveauMotDePasse } from './modules/connexion.js';
 import { chargement, message } from './ui/composants.js';
 import { h } from './ui/dom.js';
 
 const racine = document.querySelector('#application');
 let config, client, session;
 let contenu = null; // zone de page, présente seulement une fois connecté
+let avis = null; // confirmation à montrer au prochain affichage de la page
 let affichage = 0; // numéro du dernier affichage demandé, pour ignorer les réponses tardives
 
 const bandeauTest = () => config?.environnement === 'test'
@@ -24,14 +25,34 @@ function ecranErreur(erreur) {
     h('button', { type: 'button', class: 'bouton', onclick: () => location.reload() }, 'Réessayer'))));
 }
 
-function ecranConnexion(avis) {
+function ecranConnexion(texte) {
   contenu = null;
   affichage += 1;
-  racine.replaceChildren(...[bandeauTest(), pageConnexion({ session, avis, surSucces: ecranPrincipal })].filter(Boolean));
+  racine.replaceChildren(...[bandeauTest(), pageConnexion({ session, avis: texte, surSucces: ecranPrincipal })].filter(Boolean));
   racine.querySelector('input').focus();
 }
 
+/** Outils transmis à chaque page. */
+const outils = {
+  get session() { return session; },
+  get client() { return client; },
+  appeler: (fonction, args) => appeler(client, fonction, args),
+  lire,
+  operation: (fonction) => creerOperation(client, fonction),
+  gererComptes: (demande) => gererComptes(client, demande),
+  /** Recharge la page courante, avec une confirmation facultative. */
+  recharger: (texte) => { avis = texte ?? null; return afficherPage(); },
+};
+
 function ecranPrincipal() {
+  if (session.compte.mot_de_passe_provisoire) {
+    contenu = null;
+    affichage += 1;
+    racine.replaceChildren(...[bandeauTest(), pageNouveauMotDePasse({ session, surSucces: ecranPrincipal,
+      quitter: async () => { await session.quitter(); ecranConnexion(); } })].filter(Boolean));
+    racine.querySelector('input').focus();
+    return;
+  }
   const { nom, role, role_libelle: libelle } = session.compte;
   const menu = h('nav', { id: 'menu', 'aria-label': 'Menu principal' },
     h('ul', {}, pagesAutorisees(role).map((p) => {
@@ -60,6 +81,16 @@ function ecranPrincipal() {
   afficherPage();
 }
 
+/** Compte désactivé, réinitialisé ou de rôle modifié depuis la connexion : affiche l'écran adapté. */
+function compteChange({ compte, erreur }, ancienRole) {
+  if (erreur?.code === 'compte_inactif') return true; // la fermeture de session affiche déjà le motif
+  if (erreur) return false; // coupure réseau : la page affichera sa propre erreur
+  if (!compte) ecranConnexion();
+  else if (compte.mot_de_passe_provisoire || compte.role !== ancienRole) ecranPrincipal();
+  else return false;
+  return true;
+}
+
 async function afficherPage() {
   if (!contenu) return;
   const numero = affichage += 1;
@@ -75,27 +106,23 @@ async function afficherPage() {
     return;
   }
   zone.replaceChildren(chargement());
+  // Relit le compte à chaque page : avec la RLS, un compte bloqué obtiendrait
+  // des listes vides et trompeuses plutôt qu'une erreur.
+  const ancien = session.compte.role;
+  const verification = session.charger().then((compte) => ({ compte }), (erreur) => ({ erreur }));
   try {
-    const module = await page.module();
-    const vue = await module.afficher({ session, appeler: (fonction, args) => appeler(client, fonction, args) });
-    if (numero !== affichage) return;
-    zone.replaceChildren(vue);
+    const vue = await page.module().then((module) => module.afficher(outils)).finally(() => verification);
+    if (numero !== affichage || compteChange(await verification, ancien)) return;
+    zone.replaceChildren(...[avis && message('succes', avis), vue].filter(Boolean));
+    avis = null;
     zone.focus({ preventScroll: true });
     scrollTo(0, 0);
   } catch (erreur) {
     if (numero !== affichage) return;
+    if (compteChange(await verification, ancien)) return;
     if (erreur.code === 'session_expiree') {
       await session.quitter();
       return;
-    }
-    if (erreur.code === 'acces_refuse') {
-      // Rôle modifié ou compte désactivé depuis la connexion : relire le compte.
-      try {
-        const ancien = session.compte?.role;
-        if ((await session.charger())?.role !== ancien) { ecranPrincipal(); return; }
-      } catch (e) {
-        if (e.code === 'compte_inactif') { setTimeout(() => ecranConnexion(e.message), 0); return; }
-      }
     }
     if (!(erreur instanceof ErreurApi)) journaliserErreur(`page.${page.chemin}`, erreur);
     zone.replaceChildren(
@@ -108,7 +135,7 @@ try {
   config = await chargerConfig();
   client = creerClient(config);
   session = creerSession(client);
-  session.surFermeture(() => { if (contenu) ecranConnexion(); });
+  session.surFermeture((motif) => { if (contenu) ecranConnexion(motif); });
   addEventListener('hashchange', afficherPage);
   if (await session.charger()) ecranPrincipal();
   else ecranConnexion();

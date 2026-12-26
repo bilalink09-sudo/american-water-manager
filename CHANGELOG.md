@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+### 2026-12-26 — Phase 4 et fin de la Phase 3
+- Mots de passe provisoires imposés par la base ; écran Utilisateurs (création, réinitialisation, désactivation).
+- Écrans Produits et prix, Fournisseurs, Approvisionnements, Stock (mouvements, casse, perte, inventaire, contrôle de cohérence).
+- Opérations confirmées sur récapitulatif et protégées contre les doubles envois.
+- Edge Function `creer-compte` remplacée par `comptes`.
+- Correction : un compte bloqué en cours de travail voyait des pages vides ; il reçoit maintenant l'explication.
+
 ### 2026-12-26 — Phase 3
 - Connexion, session, déconnexion, changement de mot de passe ; connexions inscrites au journal d'audit.
 - Navigation selon le rôle, tableau de bord, composants communs, affichage téléphone, tablette et ordinateur.

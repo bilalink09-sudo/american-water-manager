@@ -1,9 +1,10 @@
 // Supabase de test : vraie base et vraie API (PostgREST) ; seul le service de
 // connexion (GoTrue) est simulé, avec de vrais jetons signés.
 import { spawn } from 'node:child_process';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { createServer } from 'node:net';
 import { installerPostgrest, POSTGREST } from '../../scripts/installer-postgrest.mjs';
+import { traiter } from '../../supabase/functions/comptes/logique.js';
 import { creerBase } from './base.mjs';
 
 const SECRET = 'cle-de-test-sans-valeur-0123456789abcdef';
@@ -45,7 +46,27 @@ export async function creerSupabaseLocal() {
 
   const motsDePasse = new Map();
   const utilisateur = async (condition, valeur) => (await base.sql(`select id, email from auth.users where ${condition} = $1`, [valeur]))[0];
-  const etat = { horsLigne: false, dureeJeton: 3600 };
+  const definirMotDePasse = async (id, motDePasse) => {
+    motsDePasse.set(id, motDePasse);
+    await base.changerMotDePasse(id);
+  };
+  // perdreReponse : la prochaine écriture est exécutée mais sa réponse n'arrive jamais.
+  const etat = { horsLigne: false, dureeJeton: 3600, perdreReponse: false };
+
+  /** Service d'administration de Supabase Auth, réservé à la clé secrète. */
+  const admin = { auth: { admin: {
+    async createUser({ email, password }) {
+      if (await utilisateur('email', email)) return { data: {}, error: { code: 'email_exists' } };
+      const id = randomUUID();
+      await base.sql('insert into auth.users (id, email) values ($1, $2)', [id, email]);
+      await definirMotDePasse(id, password);
+      return { data: { user: { id } }, error: null };
+    },
+    async updateUserById(id, { password }) { await definirMotDePasse(id, password); return { data: {}, error: null }; },
+    async deleteUser(id) { await base.sql('delete from auth.users where id = $1', [id]); return { data: {}, error: null }; },
+  } } };
+  const clientDe = (id) => ({ rpc: (fonction, args) => base.utilisateur(id).rpc(fonction, args)
+    .then((data) => ({ data, error: null }), (error) => ({ data: null, error })) });
 
   /** Répond aux requêtes de l'application comme le ferait Supabase. */
   async function repondre(route) {
@@ -62,6 +83,11 @@ export async function creerSupabaseLocal() {
       const autorisation = envoyes.authorization?.includes('sb_publishable_') ? {} : { authorization: envoyes.authorization };
       const r = await fetch(`${api}/${pathname.slice(9)}${search}`, { method: requete.method(), body: requete.postData() ?? undefined,
         headers: { 'content-type': 'application/json', ...autorisation, ...(envoyes.prefer && { prefer: envoyes.prefer }) } });
+      if (etat.perdreReponse && pathname.startsWith('/rest/v1/rpc/')) {
+        etat.perdreReponse = false;
+        await r.text();
+        return route.abort('connectionreset');
+      }
       return route.fulfill({ status: r.status, headers: { ...entetes, 'content-type': r.headers.get('content-type') ?? 'application/json' }, body: await r.text() });
     }
 
@@ -79,10 +105,15 @@ export async function creerSupabaseLocal() {
       const u = await compte();
       if (requete.method() === 'PUT') {
         const { password } = requete.postDataJSON();
+        if (password === motsDePasse.get(u.id)) return json(422, { code: 'same_password', message: 'same' });
         if (!/[a-z]/i.test(password) || !/\d/.test(password)) return json(422, { code: 'weak_password', message: 'weak' });
-        motsDePasse.set(u.id, password);
+        await definirMotDePasse(u.id, password);
       }
       return json(200, { ...u, aud: 'authenticated' });
+    }
+    if (pathname === '/functions/v1/comptes') {
+      const { statut, corps } = await traiter({ appelant: clientDe((await compte()).id), admin, demande: requete.postDataJSON() });
+      return json(statut, corps);
     }
     if (pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers: entetes });
     return json(404, { message: `non simulé : ${pathname}` });

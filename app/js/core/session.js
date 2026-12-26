@@ -4,6 +4,7 @@ const REFUS_CONNEXION = {
   invalid_credentials: 'Adresse e-mail ou mot de passe incorrect.',
   over_request_rate_limit: 'Trop de tentatives. Patientez quelques minutes.',
   weak_password: 'Mot de passe trop simple : au moins 10 caractères, avec des lettres et des chiffres.',
+  session_not_found: 'Votre session a expiré. Déconnectez-vous puis reconnectez-vous.',
   same_password: 'Choisissez un mot de passe différent de l’ancien.',
 };
 
@@ -15,15 +16,18 @@ function traduireAuth(erreur) {
 /** Session de l'utilisateur. Le rôle vient toujours de la base, jamais du jeton. */
 export function creerSession(client) {
   let compte = null;
+  let motif = null; // raison d'une fermeture décidée par l'application
 
   async function charger() {
     const { data } = await client.auth.getSession();
     if (!data.session) return (compte = null);
     const lu = await appeler(client, 'ma_session');
     if (!lu?.actif) {
+      motif = lu ? 'Votre compte est désactivé. Adressez-vous à un responsable.'
+        : 'Aucun accès n’est associé à ce compte. Adressez-vous à un responsable.';
+      const erreur = new ErreurApi(motif, 'compte_inactif');
       await quitter();
-      throw new ErreurApi(lu ? 'Votre compte est désactivé. Adressez-vous à un responsable.'
-        : 'Aucun accès n’est associé à ce compte. Adressez-vous à un responsable.', 'compte_inactif');
+      throw erreur;
     }
     return (compte = lu);
   }
@@ -42,6 +46,7 @@ export function creerSession(client) {
       const { error } = await client.auth.signInWithPassword({ email: email.trim(), password: motDePasse });
       if (error) throw traduireAuth(error);
       await charger();
+      if (compte.mot_de_passe_provisoire) return;
       await appeler(client, 'signaler_connexion').catch(() => {}); // ne doit pas empêcher de travailler
     },
     async changerMotDePasse(ancien, nouveau) {
@@ -56,10 +61,21 @@ export function creerSession(client) {
       const modification = await client.auth.updateUser({ password: nouveau });
       if (modification.error) throw traduireAuth(modification.error);
     },
-    /** Prévient quand la session disparaît (expiration, déconnexion dans un autre onglet). */
+    /** Première connexion : remplace le mot de passe provisoire ; la base vérifie qu'il a changé. */
+    async choisirMotDePasse(nouveau) {
+      const { error } = await client.auth.updateUser({ password: nouveau });
+      // « same_password » après une coupure peut signifier que le changement est déjà fait : la base tranche.
+      if (error && error.code !== 'same_password') throw traduireAuth(error);
+      await appeler(client, 'confirmer_mot_de_passe');
+      await charger();
+    },
+    /** Prévient quand la session disparaît (expiration, autre onglet, compte désactivé), avec le motif connu. */
     surFermeture(action) {
       client.auth.onAuthStateChange((evenement) => {
-        if (evenement === 'SIGNED_OUT') setTimeout(action, 0);
+        if (evenement !== 'SIGNED_OUT') return;
+        const raison = motif;
+        motif = null;
+        setTimeout(() => action(raison), 0);
       });
     },
   };

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formaterDate, formaterMontant, formaterStock } from '../../app/js/core/formats.js';
+import { formaterDate, formaterMontant, formaterStock, lireDateHeure, lireMontant, lireQuantite } from '../../app/js/core/formats.js';
 
 const simple = (texte) => texte.replaceAll('\u00a0', ' ');
 
@@ -35,4 +35,17 @@ test('stock en paquets et bouteilles', () => {
 
 test('les dates sont affichées à l’heure de Kinshasa (UTC+1)', () => {
   assert.match(formaterDate('2026-12-31T23:30:00Z'), /01\/01\/2027.*00:30/);
+});
+
+test('saisie des montants et quantités', () => {
+  assert.equal(lireMontant('10 500', 'CDF'), '10500');
+  assert.equal(lireMontant('12,5', 'USD'), '12.5');
+  for (const [v, d] of [['12,5', 'CDF'], ['0', 'CDF'], ['', 'USD'], ['-5', 'USD'], ['1.234', 'USD'], ['1e5', 'CDF'], ['abc', 'CDF']]) {
+    assert.throws(() => lireMontant(v, d), /Montant invalide/, v);
+  }
+  assert.equal(lireQuantite(' 1 200 '), 1200);
+  assert.equal(lireQuantite(''), 0);
+  for (const v of ['1,5', '-1', 'x', '12345678']) assert.throws(() => lireQuantite(v), /Quantité/);
+  assert.equal(new Date(lireDateHeure('2026-12-27T00:30')).toISOString(), '2026-12-26T23:30:00.000Z');
+  assert.equal(lireDateHeure(''), null);
 });

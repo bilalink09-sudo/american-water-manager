@@ -33,7 +33,7 @@ begin
   end if;
 end $$;
 
--- Appelée par la fonction « creer-compte » avec l'identité du responsable.
+-- Appelée par la fonction « comptes » avec l'identité du responsable.
 create function public.creer_profil(p_user_id uuid, p_full_name text, p_role text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
