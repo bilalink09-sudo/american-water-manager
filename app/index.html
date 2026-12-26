@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- GitHub Pages ne permet pas d'en-têtes HTTP : la CSP passe par cette balise. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>American Water Manager</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/base.css">
+  <script defer src="vendor/supabase-js-2.121.0.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>American Water Manager</h1>
+    <p id="etat" role="status">Vérification de la configuration…</p>
+    <p id="environnement" hidden></p>
+    <noscript>JavaScript est nécessaire pour utiliser cette application.</noscript>
+  </main>
+</body>
+</html>

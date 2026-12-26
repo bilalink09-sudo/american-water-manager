@@ -25,14 +25,17 @@ Non modifiables sans accord du propriétaire.
 | T5 | Trois rôles fixes et permissions activables | « Créer et modifier les rôles » est compris ainsi ; des rôles entièrement libres compliqueraient fortement la sécurité. À confirmer avec la validation de la Phase 0 |
 | T6 | Un seul dépôt commercial, un seul produit au départ | Hypothèse ; le schéma permettra plusieurs produits, mais pas plusieurs dépôts |
 
-## 3. Questions ouvertes
+| T7 | Un seul site Pages : test et production s'y succèdent, sans cohabiter | Limite de GitHub Pages ; en production, les essais se feront en local |
+
+## 3. Décisions du propriétaire
+
+**26/12/2026 — Q1, hébergement : GitHub Pages est conservé.** Décision prise après signalement du risque R1 (conditions d'utilisation, dépôt privé, absence d'en-têtes HTTP). Le risque de suspension est accepté. Mesure de réduction : le frontend reste portable, sans rien de propre à GitHub Pages dans `app/`, pour changer d'hébergeur rapidement si nécessaire.
+
+## 4. Questions ouvertes
 
 La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 
-### Avant la Phase 1
-
-**Q1 — Où héberger le frontend ?** Les conditions de GitHub Pages excluent ce type d'usage, et l'offre gratuite impose un dépôt public (risque R1).
-*Recommandation : Cloudflare Pages, avec un dépôt GitHub qui reste privé ; conditions et tarif à revérifier à l'inscription.* Le code sera le même quel que soit l'hébergeur.
+### Pour terminer la Phase 1
 
 **Q2 — Quel compte et quelle offre Supabase ?** Il faut un projet de test maintenant et un projet de production plus tard.
 *Recommandation : offre gratuite pour le test ; offre Pro au moment de la production.* L'offre Pro est une dépense mensuelle, à approuver le moment venu.
@@ -56,6 +59,11 @@ La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 
 **Q8 — Clôture et vendeur.** Que bloque une clôture oubliée ? Qui valide celle du vendeur ? Le vendeur peut-il encaisser des remboursements ?
 *Recommandation : pas de vente un nouveau jour tant que la caisse précédente est ouverte ; le vendeur compte, l'administrateur valide ; remboursements par le vendeur désactivés par défaut.*
+
+### Avant la première mise en ligne
+
+**Q11 — Dépôt privé ou public ?** Pages exige GitHub Pro (payant) pour un dépôt privé ; avec l'offre gratuite, le dépôt doit devenir public, donc tout le code et cette documentation aussi. Dans les deux cas, le site publié est accessible à tous : la protection vient de la connexion et de la RLS.
+*Recommandation : GitHub Pro et dépôt privé.*
 
 ### Plus tard
 

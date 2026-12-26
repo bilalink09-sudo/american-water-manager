@@ -1,0 +1,5 @@
+{
+  "environnement": "test",
+  "supabaseUrl": "https://VOTRE-PROJET.supabase.co",
+  "supabaseClePublique": "sb_publishable_VOTRE_CLE"
+}

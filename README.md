@@ -2,7 +2,7 @@
 
 Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionnements, stock, ventes, crédits, remboursements, dépenses, caisses FC et USD, clôtures et rapports. Projet porté par **BM Tech Africa**.
 
-> **État : Phase 0 (audit et préparation) terminée, en attente de validation.** Aucun code applicatif n'existe encore.
+> **État : Phase 1 (fondation technique) réalisée côté dépôt ; connexion à un vrai projet Supabase à faire.** Aucune fonction métier n'existe encore.
 
 ## Documents
 
@@ -11,14 +11,58 @@ Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionneme
 | [docs/PHASE_0_AUDIT.md](docs/PHASE_0_AUDIT.md) | État initial, vérifications effectuées, risques, éléments manquants |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture proposée et structure du projet |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Phases, dépendances, critères de validation |
+| [SECURITY.md](SECURITY.md) | Règles de sécurité et permissions |
+| [DATABASE.md](DATABASE.md) | Conventions de la base ; schéma à venir en Phase 2 |
+| [TEST_REPORT.md](TEST_REPORT.md) | Tests réellement exécutés |
 | [DECISIONS.md](DECISIONS.md) | Règles confirmées, choix techniques, **questions ouvertes** |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des modifications |
 
-`DATABASE.md` et `SECURITY.md` seront créés en Phase 1, `TEST_REPORT.md` avec les premiers tests applicatifs (Phase 2).
-
 ## Technologies
 
-HTML, CSS et JavaScript sans framework (PWA) ; Supabase (PostgreSQL, Auth, RLS). Hébergement du frontend : à confirmer, voir la question Q1 de `DECISIONS.md`.
+HTML, CSS et JavaScript sans framework (PWA) ; Supabase (PostgreSQL, Auth, RLS). Frontend sur GitHub Pages.
+
+## Démarrer
+
+Node.js 22 ou plus récent est nécessaire, uniquement pour les outils.
+
+```bash
+npm ci
+```
+```bash
+cp app/config.example.json app/config.json
+```
+
+Renseigner dans `app/config.json` l'adresse et la clé `sb_publishable_…` du projet Supabase **de test**, puis :
+
+```bash
+npm run dev
+```
+
+L'application s'ouvre sur http://127.0.0.1:8080/Gescom-rdc/, dans un sous-dossier comme sur GitHub Pages.
+
+## Contrôler
+
+Les tests d'interface demandent Playwright, installé une seule fois :
+
+```bash
+npm install --no-save playwright@1.63.0 && npx playwright install chromium
+```
+```bash
+npm run check
+```
+
+GitHub Actions lance les mêmes contrôles à chaque envoi.
+
+## Déployer
+
+Pas encore activé. Une fois la Phase 1 fusionnée dans `main` :
+
+1. Rendre Pages disponible : passer à GitHub Pro, ou rendre le dépôt public (question Q11).
+2. *Settings → Pages → Source* : choisir **GitHub Actions**.
+3. *Settings → Secrets and variables → Actions → Variables* : créer `SUPABASE_URL_TEST` et `SUPABASE_CLE_PUBLIQUE_TEST` (plus tard, les mêmes avec `_PRODUCTION`).
+4. *Actions → Déploiement GitHub Pages → Run workflow*.
+
+Un dépôt n'a qu'un site Pages : publier la production remplace le site de test.
 
 ## Règle de sécurité
 

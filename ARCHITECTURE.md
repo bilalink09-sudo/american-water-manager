@@ -1,11 +1,11 @@
-# Architecture proposée
+# Architecture
 
-Statut : proposition de la Phase 0, à valider. Les technologies suivent le cahier des charges ; seul l'hébergement du frontend est remis en question (Q1).
+Technologies conformes au cahier des charges, y compris l'hébergement sur GitHub Pages, confirmé par le propriétaire.
 
 ## Vue d'ensemble
 
 ```
-Navigateur (PWA, JavaScript sans framework)
+Navigateur (PWA, JavaScript sans framework), servi par GitHub Pages
  ├─ Interface ── Service Worker (fichiers de l'application)
  └─ IndexedDB (données consultables + file d'attente)
         │ HTTPS, clé publiable + jeton de l'utilisateur

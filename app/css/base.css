@@ -1,0 +1,36 @@
+:root {
+  --fond: #f4f7f9;
+  --surface: #fff;
+  --texte: #16242e;
+  --bordure: #cbd6dd;
+  --succes: #17663a;
+  --erreur: #a4261d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 36rem;
+  margin: 10vh auto 0;
+  padding: 1rem;
+}
+
+h1 { font-size: 1.5rem; }
+
+#etat {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+#etat[data-etat="succes"] { color: var(--succes); border-color: currentcolor; }
+#etat[data-etat="erreur"] { color: var(--erreur); border-color: currentcolor; }

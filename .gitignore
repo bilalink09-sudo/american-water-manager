@@ -1,0 +1,10 @@
+node_modules/
+# Configuration propre à chaque poste ou générée au déploiement
+app/config.json
+# Secrets et sauvegardes : jamais dans Git
+.env
+.env.*
+*.dump
+*.backup
+supabase/.temp/
+supabase/functions/.env
