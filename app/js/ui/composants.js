@@ -119,6 +119,24 @@ export function confirmer({ titre, contenu, champs = [], bouton: texte, envoyer 
 /** Récapitulatif « libellé : valeur » avant validation. */
 export const recapitulatif = (lignes) => h('dl', {}, lignes.filter(Boolean).map(([titre, valeur]) => h('div', {}, h('dt', {}, titre), h('dd', {}, valeur))));
 
+/**
+ * Filtres au-dessus d'un résultat redessiné à chaque changement.
+ * `dessiner(valeurs)` renvoie l'élément ; une réponse tardive est ignorée.
+ */
+export async function zoneFiltree(champs, dessiner) {
+  const zone = h('div', {});
+  let numero = 0;
+  const actualiser = async () => {
+    const mien = numero += 1;
+    let resultat;
+    try { resultat = await dessiner(Object.fromEntries(new FormData(element))); } catch (erreur) { resultat = message('erreur', erreur.message); }
+    if (mien === numero) zone.replaceChildren(resultat);
+  };
+  const element = h('form', { class: 'colonnes', onchange: actualiser, onsubmit: (e) => e.preventDefault() }, champs);
+  await actualiser();
+  return h('div', {}, element, zone);
+}
+
 /** Liste chargée par tranches. `charger(debut, nombre)` renvoie les lignes. */
 export async function listePaginee({ charger, taille = 30, ...options }) {
   const lignes = await charger(0, taille + 1);

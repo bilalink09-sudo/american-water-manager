@@ -97,6 +97,58 @@ describe('caisse', { concurrency: false }, () => {
     await vendre(b.vendeur2);
   });
 
+  test('résumé de session : ouverture + mouvements = solde ; un vendeur ne voit que les siennes', async () => {
+    const { session_id: id, account_id: a } = await vendeur.rpc('ouvrir_caisse', { p_currency: 'CDF' });
+    await vendre();
+    const r = await vendeur.rpc('resumer_session', { p_session_id: id });
+    assert.equal(r.solde, await b.solde(a));
+    assert.deepEqual(r.mouvements, [{ type: 'sale', nombre: 1, montant: '4500.00' }]);
+    assert.equal(await b.vendeur2.rpc('resumer_session', { p_session_id: id }), null);
+    assert.deepEqual(await admin.rpc('resumer_session', { p_session_id: id }), r);
+  });
+
+  test('contrôle de la caisse principale : écart constaté et expliqué, solde inchangé', async () => {
+    const solde = await b.solde(principale);
+    const controler = (plus) => admin.rpc('controler_caisse_principale', { p_cle: uuid(), p_currency: 'CDF', p_expected_theoretical: solde, p_counted: +solde - 500, p_notes: 'Billet manquant', ...plus });
+    await assert.rejects(controler({ p_notes: ' ' }), refus('ecart_a_justifier'));
+    await assert.rejects(controler({ p_expected_theoretical: 1 }), refus('solde_different'));
+    await assert.rejects(controler({ p_counted: -1 }), refus('montant_invalide'));
+    await assert.rejects(controler({ p_counted: null }));
+    const cle = uuid();
+    const r = await controler({ p_cle: cle });
+    assert.equal(r.ecart, '-500.00');
+    assert.deepEqual(await controler({ p_cle: cle }), r);
+    assert.equal((await controler({ p_counted: solde, p_notes: null })).ecart, '0.00');
+    assert.equal(await b.solde(principale), solde);
+    assert.equal((await admin.lire('select * from public.cash_controls')).length, 2);
+    assert.deepEqual(await vendeur.lire('select * from public.cash_controls'), []);
+    await assert.rejects(b.sql('delete from public.cash_controls'));
+    await assert.rejects(b.sql('update public.cash_controls set counted_amount = 0'));
+  });
+
+  test('dépenses résumées par période, devise et catégorie, sans les annulées', async () => {
+    const [transport, loyer] = [uuid(), uuid()];
+    await admin.rpc('enregistrer_categorie_depense', { p_id: transport, p_name: 'Transport' });
+    await admin.rpc('enregistrer_categorie_depense', { p_id: loyer, p_name: 'Loyer' });
+    await admin.rpc('mouvement_externe', { p_cle: uuid(), p_currency: 'USD', p_amount: 20, p_reason: 'Fonds de départ' });
+    const depenser = async (cat, devise, montant, date) => admin.rpc('enregistrer_depense', { p_cle: uuid(), p_account_id: await b.principale(devise),
+      p_category_id: cat, p_label: 'Essai', p_currency: devise, p_amount: montant, p_expense_date: date });
+    await depenser(transport, 'CDF', 1000, '2026-01-10');
+    await depenser(transport, 'CDF', 500, '2026-01-31');
+    await depenser(loyer, 'USD', 7.5, '2026-01-15');
+    const erreur = await depenser(loyer, 'CDF', 900, '2026-01-15');
+    await admin.rpc('annuler_depense', { p_cle: uuid(), p_expense_id: erreur.id, p_reason: 'Doublon', p_account_id: principale });
+    const resumer = (args) => admin.rpc('resumer_depenses', args);
+    const t = { devise: 'CDF', categorie: 'Transport', nombre: 2, montant: '1500.00' };
+    const l = { devise: 'USD', categorie: 'Loyer', nombre: 1, montant: '7.50' };
+    assert.deepEqual(await resumer({ p_du: '2026-01-01', p_au: '2026-01-31' }), [t, l]);
+    assert.deepEqual(await resumer({ p_au: '2026-01-14' }), [{ ...t, nombre: 1, montant: '1000.00' }]);
+    assert.deepEqual(await resumer({ p_currency: 'USD' }), [l]);
+    assert.deepEqual(await resumer({ p_category_id: transport }), [t]);
+    await admin.rpc('mouvement_externe', { p_cle: uuid(), p_currency: 'USD', p_amount: -12.5, p_reason: 'Retour à zéro' });
+    assert.deepEqual(await b.anomalies(), []);
+  });
+
   test('change explicite, dans les deux sens, montant calculé par le serveur', async () => {
     const usd = await b.principale('USD');
     const changer = (de, vers, devise, montant, taux) => admin.rpc('enregistrer_change', { p_cle: uuid(), p_from_account: de,

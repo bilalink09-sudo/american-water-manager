@@ -38,7 +38,7 @@ SA = super administrateur, A = administrateur, V = vendeur.
 | Consulter ventes, encaissements et caisses | tous | tous | les siens |
 | Encaisser un remboursement | ✓ | ✓ | option, désactivée |
 | Approvisionnements, prix, fournisseurs, ajustements de stock, dépenses | ✓ | ✓ | — |
-| Annuler une opération, transférer des fonds, change, valider une clôture | ✓ | ✓ | — |
+| Annuler une opération, transférer des fonds, change, valider une clôture, contrôler la caisse principale | ✓ | ✓ | — |
 | Créer ou modifier des comptes | tous | vendeurs | — |
 | Modifier les coordonnées du dépôt ; rouvrir une caisse, modifier les permissions, lire l'audit | ✓ | — | — |
 

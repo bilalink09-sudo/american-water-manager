@@ -11,7 +11,7 @@ export async function chargerCaisses({ client, lire }) {
   const caisses = await lire(client.from('cash_accounts')
     .select('id, user_id, currency, balance::text, profiles(full_name), cash_sessions(status)').eq('cash_sessions.status', 'open'));
   return caisses.filter((c) => !c.user_id || c.cash_sessions.length > 0)
-    .sort((a, b) => Number(Boolean(a.user_id)) - Number(Boolean(b.user_id)));
+    .sort((a, b) => Number(Boolean(a.user_id)) - Number(Boolean(b.user_id)) || a.currency.localeCompare(b.currency));
 }
 
 /** Prix en vigueur : « produit unité devise » → montant, absent si non défini. */
@@ -38,7 +38,7 @@ export async function creerMaCaisse(outils) {
   function blocage(devise) {
     const jour = jourKinshasa();
     const retard = comptes.flatMap((c) => c.cash_sessions).map((s) => s.business_date).filter((d) => d < jour).sort()[0];
-    if (retard) return `Votre caisse du ${formaterJour(retard)} n’est pas clôturée : les ventes sont bloquées. Adressez-vous à un responsable.`;
+    if (retard) return `Votre caisse du ${formaterJour(retard)} n’est pas clôturée : les ventes sont bloquées. Comptez-la dans la page Caisse, puis faites-la valider par un responsable.`;
     if (etat(devise) === 'counted') return `Votre caisse ${nomDevise(devise)} est comptée et attend la validation d’un responsable.`;
     return null;
   }

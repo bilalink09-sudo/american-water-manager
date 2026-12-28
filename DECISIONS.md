@@ -66,7 +66,17 @@ Points que le cahier des charges ne tranchait pas.
 - Seul le super administrateur modifie ces coordonnées (« Gérer les paramètres » ne figure que dans son rôle au cahier des charges).
 - Le format du papier est retenu par appareil, car il dépend de l'imprimante.
 
+### Choix de la Phase 6
+
+- Un écart au comptage est annoncé au vendeur, qui recompte puis confirme. L'explication reste exigée au plus tard à la validation.
+- Le contrôle de la caisse principale enregistre l'écart, sans corriger le solde (voir Q12).
+- L'écran de change ne concerne que les caisses principales. Un change ou un transfert erroné se corrige par l'opération inverse.
+- Les catégories de dépenses sont créées par les responsables ; aucune n'est fournie d'avance.
+
 ## 5. Questions ouvertes
+
+**Q12 — Écart de la caisse principale.** Lorsqu'un contrôle révèle un écart, qui peut corriger le solde enregistré ? Aujourd'hui, personne : l'écart est seulement conservé.
+*Recommandation : une correction réservée au super administrateur, avec motif, inscrite au journal d'audit.*
 
 La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 

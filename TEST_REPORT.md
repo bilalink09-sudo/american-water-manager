@@ -1,5 +1,16 @@
 # Rapport de tests
 
+## Phase 6 — 28 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur, Chromium 159 | 42 réussis sur 42 |
+| Tests SQL | 49 réussis sur 49 |
+| Tests unitaires | 24 réussis sur 24 |
+| Essai sur le vrai projet Supabase de test | 2 réussis sur 2 |
+
+Parcours ajoutés : apport avec réponse perdue sans doublon, transfert, comptage avec écart de −500 FC, renvoi, validation expliquée avec fonds laissé, réouverture et nouvelle clôture, caisse de la veille comptée puis ventes reprises, contrôle de la caisse principale, change, dépenses (catégories, filtres, solde insuffisant, annulation), mouvements visibles selon le rôle, affichage à 320 et 390 px. Contrôle de cohérence final sans anomalie.
+
 ## Phase 5 — 28 décembre 2026
 
 | Contrôle | Résultat |

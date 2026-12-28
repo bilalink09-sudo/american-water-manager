@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+### 2026-12-28 — Phase 6
+- Caisse : solde théorique détaillé, comptage, validation, renvoi, réouverture par le super administrateur, historique des clôtures.
+- Caisse principale : transferts, apports, retraits et contrôles ; journal des mouvements filtrable.
+- Dépenses : catégories, enregistrement, filtres, totaux par devise et catégorie, annulation.
+- Change FC/USD entre les caisses principales, avec aperçu avant validation.
+- Migration `controles_et_resumes_de_caisse` : table `cash_controls`, fonctions `controler_caisse_principale`, `resumer_session` et `resumer_depenses`.
+
 ### 2026-12-28 — Phase 5
 - Écran Ventes : paquets et bouteilles, comptant ou crédit, acompte, échéance, conseil du paquet, ouverture de caisse, historique, annulation par un responsable.
 - Clients et crédits : recherche, débiteurs, fiche, dettes par devise, remboursements et leur annulation.

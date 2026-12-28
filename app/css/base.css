@@ -32,6 +32,7 @@ p { margin: 0 0 0.75rem; }
 a { color: var(--marque); }
 small, .aide { color: var(--discret); font-size: 0.875rem; }
 .aide { margin: 0; }
+.carte > .aide + *, .actions + .aide { margin-top: 0.75rem; }
 :focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
 #contenu:focus { outline: none; }
 
@@ -104,6 +105,11 @@ td { padding: 0.625rem 0.5rem; border-bottom: 1px solid var(--bordure); }
 tbody tr:last-child td { border-bottom: 0; }
 .nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Onglets d'une page */
+.onglets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.onglets a { padding: 0.5rem 0.75rem; border: 1px solid var(--bordure); border-radius: var(--rayon); background: #fff; text-decoration: none; }
+.onglets a[aria-current] { background: var(--marque); color: #fff; font-weight: 600; }
+
 /* Vente */
 fieldset { min-width: 0; margin: 1rem 0; padding: 0.75rem 1rem 0; border: 1px solid var(--bordure); border-radius: var(--rayon); }
 legend { padding: 0 0.25rem; font-weight: 600; }
@@ -162,7 +168,7 @@ fieldset .aide { margin-bottom: 0.75rem; }
   tr { padding: 0.5rem 0; border-bottom: 1px solid var(--bordure); }
   tbody tr:last-child { border-bottom: 0; }
   td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; border: 0; text-align: right; }
-  td::before { content: attr(data-titre); color: var(--discret); text-align: left; }
+  td::before { content: attr(data-titre); flex-shrink: 0; max-width: 50%; color: var(--discret); text-align: left; }
 }
 
 @media (min-width: 60rem) {

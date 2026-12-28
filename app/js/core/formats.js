@@ -54,12 +54,19 @@ export const jourKinshasa = (instant = new Date()) => formatJour.format(instant)
 export const formaterJour = (jour) => jour.split('-').reverse().join('/');
 
 /** Saisie « 10 500 » ou « 12,50 » → texte décimal pour le serveur. Aucun passage par un nombre flottant. */
-export function lireMontant(saisie, devise) {
+export function lireMontant(saisie, devise, { zero = false } = {}) {
   const texte = saisie.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
   const motif = DEVISES[devise].decimales ? /^\d{1,15}(\.\d{1,2})?$/ : /^\d{1,15}$/;
-  if (!motif.test(texte) || !/[1-9]/.test(texte)) {
+  if (!motif.test(texte) || (!zero && !/[1-9]/.test(texte))) {
     throw new Error(devise === 'CDF' ? 'Montant invalide : indiquez un nombre entier de francs.' : 'Montant invalide.');
   }
+  return texte;
+}
+
+/** Taux de change saisi, « CDF pour 1 USD », six décimales au plus. */
+export function lireTaux(saisie) {
+  const texte = saisie.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+  if (!/^\d{1,9}(\.\d{1,6})?$/.test(texte) || !/[1-9]/.test(texte)) throw new Error('Taux invalide : indiquez combien de FC valent 1 USD.');
   return texte;
 }
 

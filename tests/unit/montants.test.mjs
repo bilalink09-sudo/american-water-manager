@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { additionner, comparer, multiplier, soustraire } from '../../app/js/core/montants.js';
-import { jourKinshasa } from '../../app/js/core/formats.js';
+import { additionner, comparer, convertir, multiplier, soustraire } from '../../app/js/core/montants.js';
+import { jourKinshasa, lireMontant, lireTaux } from '../../app/js/core/formats.js';
 
 test('calculs exacts, sans virgule flottante', () => {
   assert.equal(additionner(['0.10', '0.20']), '0.30');
@@ -21,4 +21,19 @@ test('un montant déjà converti en nombre est refusé', () => {
 test('la journée change à minuit à Kinshasa, pas en UTC', () => {
   assert.equal(jourKinshasa(new Date('2026-12-26T22:59:00Z')), '2026-12-26');
   assert.equal(jourKinshasa(new Date('2026-12-26T23:00:00Z')), '2026-12-27');
+});
+
+test('aperçu du change, arrondi comme le serveur', () => {
+  assert.equal(convertir('28000', 'CDF', '2800'), '10.00');
+  assert.equal(convertir('4.50', 'USD', '2750.5'), '12377.00');
+  assert.equal(convertir('1', 'USD', '0.5'), '1.00');
+  assert.equal(convertir('1000', 'CDF', '2800.123456'), '0.36');
+});
+
+test('zéro accepté seulement pour un comptage ; taux contrôlé', () => {
+  assert.throws(() => lireMontant('0', 'CDF'));
+  assert.equal(lireMontant('0', 'CDF', { zero: true }), '0');
+  assert.throws(() => lireMontant('', 'CDF', { zero: true }));
+  assert.equal(lireTaux('2 850,5'), '2850.5');
+  for (const t of ['0', '', '-1', '1.1234567', 'abc']) assert.throws(() => lireTaux(t));
 });

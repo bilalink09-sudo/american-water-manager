@@ -128,6 +128,35 @@ test('vraie connexion, compte créé, mot de passe provisoire, vente et réiniti
   await reussir(rpc(admin, 'compter_caisse', { p_session_id: caisse.cash_sessions[0].id, p_counted: caisse.balance, p_notes: null }));
   await reussir(rpc(admin, 'valider_cloture', { p_cle: uuid(), p_session_id: caisse.cash_sessions[0].id, p_expected_theoretical: caisse.balance, p_float_left: 0, p_notes: null }));
 
+  // Le vendeur compte sa caisse à l'écran, le responsable la valide ; dépense, change et contrôle.
+  await autre.goto(`${adresse}#/caisse`);
+  await autre.reload();
+  await titre(autre, 'Caisse');
+  await cliquer(autre, 'Compter pour clôturer');
+  await fenetre(autre).getByLabel('Montant compté').fill('12000');
+  await cliquer(fenetre(autre), 'Envoyer le comptage');
+  await autre.getByText('En attente de validation').waitFor();
+  await refuser(rpc(jeton, 'enregistrer_vente', { ...vente, p_cle: uuid() }), 'caisse_non_ouverte');
+  await page.goto(`${adresse}#/caisse`);
+  await titre(page, 'Caisse');
+  await cliquer(page.locator('tr').filter({ hasText: vendeur.nom }), 'Valider');
+  await cliquer(fenetre(page), 'Valider la clôture');
+  await page.locator('main .message.succes').filter({ hasText: 'Clôture validée' }).waitFor();
+  const principales = async () => Object.fromEntries((await reussir(api('/rest/v1/cash_accounts?select=id,currency,balance::text&user_id=is.null', { jeton: admin }))).map((c) => [c.currency, c]));
+  const { CDF, USD } = await principales();
+  const categorie = uuid();
+  await reussir(rpc(admin, 'enregistrer_categorie_depense', { p_id: categorie, p_name: `Essai ${Date.now()}` }));
+  await reussir(rpc(admin, 'enregistrer_depense', { p_cle: uuid(), p_account_id: CDF.id, p_category_id: categorie, p_label: 'Essai', p_currency: 'CDF', p_amount: 1000 }));
+  assert.equal((await reussir(rpc(admin, 'resumer_depenses', { p_category_id: categorie })))[0].montant, '1000.00');
+  await reussir(rpc(admin, 'enregistrer_change', { p_cle: uuid(), p_from_account: CDF.id, p_to_account: USD.id, p_from_currency: 'CDF', p_from_amount: 2800, p_rate: 2800 }));
+  const apres = await principales();
+  assert.deepEqual([CDF.balance - apres.CDF.balance, apres.USD.balance - USD.balance], [3800, 1]);
+  const controle = { p_currency: 'CDF', p_expected_theoretical: apres.CDF.balance, p_counted: apres.CDF.balance };
+  assert.equal((await reussir(rpc(admin, 'controler_caisse_principale', { ...controle, p_cle: uuid() }))).ecart, '0.00');
+  await refuser(rpc(jeton, 'controler_caisse_principale', { ...controle, p_cle: uuid() }), 'acces_refuse');
+  await page.getByRole('link', { name: 'Utilisateurs' }).click();
+  await titre(page, 'Utilisateurs');
+
   // Réinitialisation pendant que le vendeur est connecté.
   await cliquer(page.locator('tr').filter({ hasText: vendeur.nom }), 'Mot de passe');
   await cliquer(fenetre(page), 'Créer un mot de passe provisoire');

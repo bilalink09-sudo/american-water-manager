@@ -59,7 +59,7 @@ describe('application', { concurrency: false }, () => {
     const { page, fermer } = await ouvrir({ config: { ...CONFIG, environnement: 'production' } });
     await connecter(page, base.vendeur);
     await titre(page, 'Tableau de bord');
-    assert.deepEqual(await menu(page), ['Tableau de bord', 'Ventes', 'Clients et crédits', 'Stock', 'Mon compte']);
+    assert.deepEqual(await menu(page), ['Tableau de bord', 'Ventes', 'Clients et crédits', 'Stock', 'Caisse', 'Mon compte']);
     assert.equal(await page.locator('.bandeau-test').count(), 0);
     await fermer();
   });
