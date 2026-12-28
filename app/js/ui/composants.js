@@ -20,6 +20,23 @@ export function champ({ libelle, nom, aide, options, facultatif, valeur, ...attr
 }
 
 export const quantite = (options) => champ({ inputmode: 'numeric', ...options });
+
+/** Quantité avec de grands boutons − et +, utilisables au doigt. */
+export function compteur(options) {
+  const element = quantite({ facultatif: true, placeholder: '0', maxlength: 6, ...options });
+  const saisie = element.querySelector('input');
+  const pas = (delta, texte, nom) => h('button', { type: 'button', class: 'bouton pas', 'aria-label': `${nom} : ${options.libelle}`, onclick: () => {
+    const actuel = /^\d*$/.test(saisie.value.trim()) ? Number(saisie.value) : 0;
+    saisie.value = Math.max(0, actuel + delta) || '';
+    saisie.dispatchEvent(new Event('input', { bubbles: true }));
+  } }, texte);
+  element.querySelector('label small')?.remove();
+  const cadre = h('div', { class: 'compteur' });
+  saisie.replaceWith(cadre);
+  cadre.append(pas(-1, '−', 'Moins'), saisie, pas(1, '+', 'Plus'));
+  return element;
+}
+
 export const DEVISES = [['CDF', 'FC'], ['USD', 'USD']];
 
 export const bouton = (texte, onclick, classe = '') => h('button', { type: 'button', class: `bouton ${classe}`, onclick }, texte);
@@ -70,6 +87,16 @@ export function tableau({ titre, colonnes, lignes, vide, pied }) {
         colonnes.map((c) => h('td', { 'data-titre': c.titre, class: c.nombre && 'nombre' }, c.valeur(ligne)))))),
     ),
     pied);
+}
+
+/** Fenêtre libre. `fermee` se réalise à sa fermeture. */
+export function ouvrirFenetre(titre, ...contenu) {
+  let fermer;
+  const fermee = new Promise((ok) => { fermer = ok; });
+  const element = h('dialog', { 'aria-label': titre, onclose: () => { element.remove(); fermer(); } }, h('h2', {}, titre), contenu);
+  document.body.append(element);
+  element.showModal();
+  return { element, fermee };
 }
 
 /**

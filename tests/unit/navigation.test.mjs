@@ -16,6 +16,9 @@ test('une adresse inconnue ou interdite ne mène à aucune page', () => {
   assert.equal(trouverPage('#/mon-compte', 'seller').chemin, 'mon-compte');
   assert.equal(trouverPage('#/audit', 'seller'), null);
   assert.equal(trouverPage('#/inconnue', 'super_admin'), null);
+  assert.equal(trouverPage('#/clients/abc', 'seller').detail, 'abc');
+  assert.equal(trouverPage('#/clients', 'seller').detail, undefined);
+  for (const f of ['#/stock/abc', '#/clients/a/b']) assert.equal(trouverPage(f, 'seller'), null);
 });
 
 test('seuls nos propres messages sont montrés à l’utilisateur', () => {

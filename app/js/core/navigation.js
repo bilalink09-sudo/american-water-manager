@@ -6,8 +6,8 @@ const RESPONSABLES = ['super_admin', 'admin'];
 
 export const PAGES = [
   { chemin: 'tableau-de-bord', titre: 'Tableau de bord', roles: TOUS, module: () => import('../modules/tableau-de-bord.js') },
-  { chemin: 'ventes', titre: 'Ventes', roles: TOUS, phase: 5 },
-  { chemin: 'clients', titre: 'Clients et crédits', roles: TOUS, phase: 5 },
+  { chemin: 'ventes', titre: 'Ventes', roles: TOUS, module: () => import('../modules/ventes.js') },
+  { chemin: 'clients', titre: 'Clients et crédits', roles: TOUS, detail: true, module: () => import('../modules/clients.js') },
   { chemin: 'stock', titre: 'Stock', roles: TOUS, module: () => import('../modules/stock.js') },
   { chemin: 'approvisionnements', titre: 'Approvisionnements', roles: RESPONSABLES, module: () => import('../modules/approvisionnements.js') },
   { chemin: 'fournisseurs', titre: 'Fournisseurs', roles: RESPONSABLES, module: () => import('../modules/fournisseurs.js') },
@@ -17,13 +17,16 @@ export const PAGES = [
   { chemin: 'rapports', titre: 'Rapports', roles: RESPONSABLES, phase: 7 },
   { chemin: 'utilisateurs', titre: 'Utilisateurs', roles: RESPONSABLES, module: () => import('../modules/utilisateurs.js') },
   { chemin: 'audit', titre: 'Journal d’audit', roles: ['super_admin'], phase: 7 },
+  { chemin: 'parametres', titre: 'Paramètres', roles: ['super_admin'], module: () => import('../modules/parametres.js') },
   { chemin: 'mon-compte', titre: 'Mon compte', roles: TOUS, module: () => import('../modules/mon-compte.js') },
 ];
 
 export const pagesAutorisees = (role) => PAGES.filter((p) => p.roles.includes(role));
 
-/** Page demandée si elle existe et est autorisée, sinon null. « #/ » mène à l'accueil. */
+/** Page demandée si elle existe et est autorisée, sinon null. « #/ » mène à l'accueil ; « #/clients/<id> », à une fiche. */
 export function trouverPage(fragment, role) {
-  const chemin = fragment.replace(/^#\/?/, '') || PAGES[0].chemin;
-  return pagesAutorisees(role).find((p) => p.chemin === chemin && p.module) ?? null;
+  const [chemin, detail, ...reste] = (fragment.replace(/^#\/?/, '') || PAGES[0].chemin).split('/');
+  const page = pagesAutorisees(role).find((p) => p.chemin === chemin && p.module);
+  if (!page || reste.length > 0 || (detail !== undefined && !page.detail)) return null;
+  return { ...page, detail };
 }

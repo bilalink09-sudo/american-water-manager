@@ -1,15 +1,7 @@
 import { formaterDate, formaterMontant, formaterStock, lireDateHeure, lireMontant, lireQuantite } from '../core/formats.js';
 import { bouton, champ, confirmer, DEVISES, etiquette, formulaire, listePaginee, quantite, recapitulatif } from '../ui/composants.js';
 import { h } from '../ui/dom.js';
-
-const nomCaisse = (c) => `${c.profiles?.full_name ? `Caisse de ${c.profiles.full_name}` : 'Caisse principale'} (${formaterMontant(c.balance, c.currency)})`;
-
-/** Caisses utilisables : les principales et celles dont la session est ouverte. */
-async function chargerCaisses({ client, lire }) {
-  const caisses = await lire(client.from('cash_accounts').select('id, user_id, currency, balance::text, profiles(full_name), cash_sessions(status)'));
-  return caisses.filter((c) => !c.user_id || c.cash_sessions.some((s) => s.status === 'open'))
-    .sort((a, b) => Number(Boolean(a.user_id)) - Number(Boolean(b.user_id)));
-}
+import { chargerCaisses, nomCaisse } from './commun-caisse.js';
 
 function nouvelApprovisionnement(outils, { produits, fournisseurs, caisses }) {
   const enregistrer = outils.operation('enregistrer_approvisionnement');

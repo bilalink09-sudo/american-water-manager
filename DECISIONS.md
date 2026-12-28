@@ -58,6 +58,14 @@ Points que le cahier des charges ne tranchait pas.
 | P6 | Un responsable peut valider sa propre caisse ; le journal conserve les deux identités (comptage et validation) |
 | P7 | Un vendeur voit tous les clients et leurs dettes, mais seulement ses propres ventes et encaissements |
 
+### Choix de la Phase 5
+
+- Le total affiché pendant la saisie est un aperçu calculé en centimes entiers ; PostgreSQL recalcule et refuse tout écart.
+- Le reçu d'une vente montre la situation **au moment de la vente**. Les remboursements suivants ont chacun leur reçu. Une opération annulée garde son reçu, marqué « ANNULÉ ».
+- Les coordonnées du dépôt ne sont pas copiées dans chaque vente : un reçu réimprimé porte les coordonnées actuelles.
+- Seul le super administrateur modifie ces coordonnées (« Gérer les paramètres » ne figure que dans son rôle au cahier des charges).
+- Le format du papier est retenu par appareil, car il dépend de l'imprimante.
+
 ## 5. Questions ouvertes
 
 La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
@@ -74,4 +82,4 @@ La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 ### Plus tard
 
 
-**Q10 (Phase 5) — Impression.** Quel modèle d'imprimante, quelle largeur (58 ou 80 mm), depuis quel appareil ? Quelles mentions légales sur le reçu ?
+**Q10 — Reçus.** Les trois formats existent. Restent à communiquer : nom exact, adresse, téléphone et mentions légales du dépôt (à saisir dans *Paramètres*), modèle de l'imprimante et appareil utilisé, pour un essai réel.

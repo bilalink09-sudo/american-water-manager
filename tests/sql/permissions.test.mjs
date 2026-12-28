@@ -76,9 +76,9 @@ describe('permissions', { concurrency: false }, () => {
 
   test('un vendeur ne peut appeler aucune opération de responsable', async () => {
     const permises = ['ouvrir_caisse', 'compter_caisse', 'enregistrer_vente', 'enregistrer_client', 'enregistrer_remboursement',
-      'ma_session', 'signaler_connexion', 'tableau_de_bord'];
+      'ma_session', 'signaler_connexion', 'tableau_de_bord', 'lister_clients'];
     const api = await appelsApi(permises);
-    assert.equal(api.length, 26);
+    assert.equal(api.length, 27);
     for (const f of api) await assert.rejects(vendeur.lire(f.requete), refus('acces_refuse'), f.nom);
   });
 

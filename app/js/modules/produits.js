@@ -1,6 +1,7 @@
 import { formaterDate, formaterMontant, lireMontant, lireQuantite } from '../core/formats.js';
 import { bouton, champ, confirmer, etiquette, listePaginee, quantite, tableau } from '../ui/composants.js';
 import { h } from '../ui/dom.js';
+import { tarifsActuels } from './commun-caisse.js';
 
 const UNITES = { pack: 'Paquet', bottle: 'Bouteille' };
 const TARIFS = [['pack', 'CDF'], ['bottle', 'CDF'], ['pack', 'USD'], ['bottle', 'USD']];
@@ -38,12 +39,7 @@ export async function afficher(outils) {
     .select('id, product_id, unit, currency, amount::text, valid_from, products(name), profiles(full_name)')
     .order('id', { ascending: false }).range(debut, debut + nombre - 1));
   const produits = await lire(client.from('products').select('id, name, bottles_per_pack, active').order('name'));
-  // Prix en vigueur : la ligne la plus récente de chaque tarif.
-  const actuels = new Map(await Promise.all(produits.flatMap((p) => TARIFS.map(async ([unite, devise]) => {
-    const [ligne] = await lire(client.from('price_history').select('amount::text').eq('product_id', p.id).eq('unit', unite)
-      .eq('currency', devise).order('id', { ascending: false }).limit(1));
-    return [`${p.id} ${unite} ${devise}`, ligne?.amount];
-  }))));
+  const actuels = await tarifsActuels(outils, produits);
   const historique = await listePaginee({
     titre: 'Historique des prix', vide: 'Aucun prix enregistré.', charger: lireHistorique,
     colonnes: [

@@ -40,7 +40,7 @@ SA = super administrateur, A = administrateur, V = vendeur.
 | Approvisionnements, prix, fournisseurs, ajustements de stock, dépenses | ✓ | ✓ | — |
 | Annuler une opération, transférer des fonds, change, valider une clôture | ✓ | ✓ | — |
 | Créer ou modifier des comptes | tous | vendeurs | — |
-| Rouvrir une caisse, modifier les permissions, lire l'audit | ✓ | — | — |
+| Modifier les coordonnées du dépôt ; rouvrir une caisse, modifier les permissions, lire l'audit | ✓ | — | — |
 
 ### Comment la base les applique
 

@@ -1,5 +1,20 @@
 # Rapport de tests
 
+## Phase 5 — 28 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur, Chromium 159 | 32 réussis sur 32 |
+| Tests SQL | 46 réussis sur 46 |
+| Tests unitaires | 22 réussis sur 22 |
+| Essai sur le vrai projet Supabase de test | 2 réussis sur 2 |
+
+Parcours ajoutés : ouverture de caisse et vente mixte (10 500 FC), conseil du paquet, réponse perdue sans doublon, stock insuffisant, prix modifié pendant la vente, crédit de 20 000 FC avec 5 000 FC payés, remboursements partiel, excessif et total, annulations, coordonnées du dépôt, caisse de la veille bloquante, affichage à 320 et 390 px. Les PDF des reçus font 58, 80 et 210 mm de large, sur une seule page.
+
+Défaut trouvé et corrigé : après une coupure, fermer puis rouvrir la fenêtre de remboursement aurait pu l'enregistrer deux fois.
+
+Non testé : impression sur une vraie imprimante, thermique ou non.
+
 ## Vrai projet Supabase de test — 26 décembre 2026
 
 `tests/reel/supabase.test.mjs` : 2 réussis sur 2, avec le vrai service de connexion, la vraie API et la vraie Edge Function.
@@ -9,7 +24,7 @@
 - Vendeur : lectures interdites vides, écritures directes et opérations de responsable refusées.
 - Dix envois simultanés de la même vente : une seule comptée ; contrôle de cohérence sans anomalie.
 
-Pas encore vérifié : les réglages de connexion du projet (**inscription publique encore ouverte** au moment de l'essai, longueur du mot de passe) et les autres écrans de la Phase 4 sur ce projet.
+Pas encore vérifié : les réglages de connexion du projet (**inscription publique encore ouverte** au moment de l'essai, longueur du mot de passe) et les écrans de la Phase 4 autres que les comptes sur ce projet.
 
 ## Phase 4 — 26 décembre 2026
 

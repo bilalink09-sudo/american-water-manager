@@ -46,6 +46,10 @@ export function formaterDate(iso) {
   return formatDate.format(new Date(iso));
 }
 
+const formatJour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kinshasa', year: 'numeric', month: '2-digit', day: '2-digit' });
+/** Journée en cours à Kinshasa, « 2026-12-26 ». */
+export const jourKinshasa = (instant = new Date()) => formatJour.format(instant);
+
 /** Date sans heure « 2026-12-26 » → « 26/12/2026 », sans décalage de fuseau. */
 export const formaterJour = (jour) => jour.split('-').reverse().join('/');
 

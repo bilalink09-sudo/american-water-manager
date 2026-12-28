@@ -1,6 +1,6 @@
 # Base de données
 
-État : migrations écrites et testées sur PostgreSQL. **Pas encore appliquées à un projet Supabase.**
+État : migrations testées sur PostgreSQL et appliquées au projet Supabase de test.
 
 ## Migrations
 
@@ -14,6 +14,7 @@
 | `…130000_session_et_tableau_de_bord` | Compte de l'appelant, connexions, chiffres du jour |
 | `…140000_mots_de_passe_provisoires` | Changement obligatoire du mot de passe provisoire |
 | `…150000_produits_et_inventaire` | Fiche produit, inventaire physique |
+| `20261228120000_clients_et_recus` | Coordonnées des reçus, liste des clients et de leurs dettes |
 
 Le projet de test a reçu ces migrations par le connecteur Supabase : mêmes noms et même contenu (empreintes comparées), mais numéros de version différents. Avant d'utiliser `supabase db push` sur ce projet, aligner son historique avec `supabase migration repair`.
 
@@ -57,6 +58,7 @@ cash_accounts ─┬─ cash_sessions ── cash_closings
 | `cash_movements` | Journal de caisse | Ajout seul ; positif = entrée | Idem |
 | `expense_categories`, `expenses` | Dépenses | | Resp. |
 | `currency_exchanges` | Change | Devises différentes ; taux en CDF pour 1 USD | Resp. |
+| `depot` | Coordonnées imprimées sur les reçus | Une seule ligne ; champs vides tant que non communiqués | Tous |
 | `audit_logs` | Qui a fait quoi, et quand | Ajout seul | Super admin. |
 | `private.idempotency_keys` | Opérations déjà reçues | Clé unique | Personne |
 | `private.provisional_passwords` | Empreinte du mot de passe provisoire, jusqu'à son remplacement | Une par compte | Personne |
@@ -74,7 +76,7 @@ Les opérations financières et de stock prennent en premier `p_cle`, un UUID cr
 | Stock | `enregistrer_approvisionnement`, `annuler_approvisionnement`, `ajuster_stock`, `inventorier_stock` |
 | Caisse | `ouvrir_caisse`, `compter_caisse`, `renvoyer_comptage`, `valider_cloture`, `rouvrir_caisse`, `transferer_fonds`, `mouvement_externe`, `enregistrer_change` |
 | Dépenses | `enregistrer_depense`, `annuler_depense`, `enregistrer_categorie_depense` |
-| Fiches et prix | `enregistrer_client`, `enregistrer_fournisseur`, `enregistrer_produit`, `definir_prix` |
+| Fiches et prix | `enregistrer_client`, `lister_clients` (recherche et dettes, filtrée par la RLS), `enregistrer_depot`, `enregistrer_fournisseur`, `enregistrer_produit`, `definir_prix` |
 | Session et accueil | `ma_session`, `signaler_connexion`, `tableau_de_bord` (filtré par la RLS de l'appelant) |
 | Administration | `verifier_creation_compte`, `creer_profil`, `modifier_compte`, `commencer_reinitialisation`, `terminer_reinitialisation`, `confirmer_mot_de_passe`, `definir_permission`, `controler_coherence` |
 

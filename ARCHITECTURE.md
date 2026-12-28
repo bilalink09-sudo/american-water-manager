@@ -57,7 +57,7 @@ app/                    Frontend publié tel quel (aucune compilation)
   js/main.js            démarrage, cadre et affichage des pages
   js/core/              configuration, session, navigation, client Supabase, formats
   js/ui/                composants réutilisables
-  js/modules/           un fichier par page ; `afficher({ session, appeler })` renvoie l'élément
+  js/modules/           un fichier par page ; `afficher(outils, detail)` renvoie l'élément
   js/offline/           IndexedDB, file d'attente, synchronisation
   vendor/               supabase-js, version figée (nécessaire hors connexion)
 supabase/

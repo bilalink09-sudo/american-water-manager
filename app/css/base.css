@@ -16,6 +16,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -103,7 +104,57 @@ td { padding: 0.625rem 0.5rem; border-bottom: 1px solid var(--bordure); }
 tbody tr:last-child td { border-bottom: 0; }
 .nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Vente */
+fieldset { min-width: 0; margin: 1rem 0; padding: 0.75rem 1rem 0; border: 1px solid var(--bordure); border-radius: var(--rayon); }
+legend { padding: 0 0.25rem; font-weight: 600; }
+fieldset .aide { margin-bottom: 0.75rem; }
+.compteur { display: flex; gap: 0.5rem; }
+.compteur input { min-width: 0; text-align: center; font-size: 1.25rem; font-weight: 600; }
+.pas { flex: 0 0 3rem; padding: 0; font-size: 1.5rem; line-height: 1; }
+.total { display: block; margin-bottom: 1rem; font-size: 1.5rem; font-weight: 700; }
+.choix { max-height: 45vh; overflow: auto; }
+.ligne-choix { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; width: 100%; min-height: 3rem; padding: 0.5rem; border: 0; border-bottom: 1px solid var(--bordure); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ligne-choix:hover { background: var(--fond); }
+
+/* Reçu : l'aperçu à l'écran a la largeur utile du papier. */
+.apercu { margin-bottom: 1rem; padding: 0.75rem; overflow: auto; background: var(--fond); border-radius: var(--rayon); }
+.recu { width: 72mm; max-width: 100%; margin: 0 auto; padding: 3mm; background: #fff; color: #000; font: 9.5pt/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.papier-58 .recu { width: 54mm; padding: 2mm; font-size: 8.5pt; }
+.papier-a4 .recu { width: 150mm; font-size: 11pt; }
+.recu p { margin: 0; }
+.recu header, .recu footer, .recu h3, .reference, .annulation { text-align: center; }
+.recu .depot { font-size: 1.3em; }
+.recu h3 { margin: 0.75em 0 0; padding-top: 0.5em; border-top: 1px dashed #000; font-size: 1.05em; }
+.reference { margin-bottom: 0.5em !important; font-size: 1.15em; font-weight: 700; }
+.annulation { margin: 0.5em 0 !important; padding: 0.25em; border: 2px solid #000; font-size: 1.2em; font-weight: 700; }
+.annulation small { display: block; color: inherit; font-size: 0.7em; }
+.recu dl { margin: 0 0 0.5em; }
+.recu dl div { padding: 0.1em 0; border: 0; gap: 0.75em; }
+.recu dt { color: inherit; }
+.recu dd { font-weight: 400; font-variant-numeric: tabular-nums; }
+.recu .forte { font-size: 1.15em; }
+.recu .forte dt, .recu .forte dd { font-weight: 700; }
+.recu ul { margin: 0 0 0.5em; padding: 0.5em 0; border: dashed #000; border-width: 1px 0; list-style: none; }
+.recu li + li { margin-top: 0.35em; }
+.recu li div { display: flex; justify-content: space-between; gap: 0.75em; font-variant-numeric: tabular-nums; }
+.recu footer { margin-top: 0.75em; padding-top: 0.5em; border-top: 1px dashed #000; font-size: 0.9em; }
+
+.impression { position: absolute; top: 0; left: -300mm; }
+@media print {
+  .imprime-recu, .imprime-recu body { background: #fff; }
+  .imprime-recu body > :not(.impression) { display: none !important; }
+  .impression { position: static; }
+  .impression .recu { max-width: none; }
+}
+
+@media (max-width: 22rem) {
+  .barre { gap: 0.5rem; padding: 0.5rem; }
+  .barre .bouton { padding: 0.5rem; font-size: 0.875rem; }
+  .marque { font-size: 0.875rem; overflow-wrap: normal; }
+}
+
 @media (max-width: 40rem) {
+  td .actions { justify-content: flex-end; }
   .utilisateur { display: none; }
   /* Chaque ligne de tableau devient une fiche « titre : valeur ». */
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

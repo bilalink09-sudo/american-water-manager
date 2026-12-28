@@ -2,7 +2,7 @@
 
 Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionnements, stock, ventes, crédits, remboursements, dépenses, caisses FC et USD, clôtures et rapports. Projet porté par **BM Tech Africa**.
 
-> **État : Phases 1 à 4 réalisées, base et comptes vérifiés sur un vrai projet Supabase de test.** Connexion, comptes, produits, prix, fournisseurs, approvisionnements et stock fonctionnent ; les ventes arrivent en Phase 5.
+> **État : Phases 1 à 5 réalisées, base et comptes vérifiés sur un vrai projet Supabase de test.** Connexion, comptes, produits, prix, fournisseurs, approvisionnements, stock, ventes, clients, crédits, remboursements et reçus fonctionnent. **La clôture de caisse arrive en Phase 6 : sans elle, un vendeur est bloqué le lendemain.**
 
 ## Documents
 

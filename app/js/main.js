@@ -111,7 +111,7 @@ async function afficherPage() {
   const ancien = session.compte.role;
   const verification = session.charger().then((compte) => ({ compte }), (erreur) => ({ erreur }));
   try {
-    const vue = await page.module().then((module) => module.afficher(outils)).finally(() => verification);
+    const vue = await page.module().then((module) => module.afficher(outils, page.detail)).finally(() => verification);
     if (numero !== affichage || compteChange(await verification, ancien)) return;
     zone.replaceChildren(...[avis && message('succes', avis), vue].filter(Boolean));
     avis = null;

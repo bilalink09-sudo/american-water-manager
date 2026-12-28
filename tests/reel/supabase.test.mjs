@@ -97,6 +97,37 @@ test('vraie connexion, compte créé, mot de passe provisoire, vente et réiniti
   await refuser(rpc(jeton, 'enregistrer_vente', { ...vente, p_cle: uuid(), p_expected_total: 1 }), 'total_different');
   assert.deepEqual((await reussir(api('/rest/v1/cash_accounts?select=balance::text', { jeton }))), [{ balance: '10500.00' }]);
 
+  // Vente à crédit depuis l'écran du vendeur, puis remboursement par le responsable.
+  const nomClient = `Client essai ${Date.now()}`;
+  await autre.goto(`${adresse}#/ventes`);
+  await titre(autre, 'Ventes');
+  await autre.getByLabel('Paquets', { exact: true }).fill('1');
+  await autre.getByLabel('Type de vente').selectOption('credit');
+  await cliquer(autre, 'Choisir un client');
+  await cliquer(fenetre(autre).last(), 'Nouveau client');
+  await autre.getByRole('dialog', { name: 'Nouveau client' }).getByLabel('Nom du client').fill(nomClient);
+  await cliquer(autre.getByRole('dialog', { name: 'Nouveau client' }), 'Enregistrer');
+  await autre.locator('main').getByText(nomClient).waitFor();
+  await autre.getByLabel('Payé maintenant').fill('1500');
+  await cliquer(autre, 'Vérifier la vente');
+  await cliquer(fenetre(autre), 'Enregistrer la vente à crédit');
+  assert.match((await autre.locator('.recu').innerText()).replaceAll('\u00a0', ' '), /Reste à payer\s+3 000 FC/);
+  const [fiche] = await reussir(rpc(jeton, 'lister_clients', { p_recherche: nomClient }));
+  assert.deepEqual(fiche.dettes, { CDF: '3000.00' });
+  await refuser(rpc(jeton, 'enregistrer_depot', { p_name: 'Pirate', p_address: '', p_phone: '', p_legal: '', p_footer: '' }), 'acces_refuse');
+
+  await rpc(admin, 'ouvrir_caisse', { p_currency: 'CDF' }); // peut déjà être ouverte
+  const [credit] = await reussir(api(`/rest/v1/credits?select=id&customer_id=eq.${fiche.id}`, { jeton: admin }));
+  const rembourser = (montant) => rpc(admin, 'enregistrer_remboursement', { p_cle: uuid(), p_credit_id: credit.id, p_currency: 'CDF', p_amount: montant });
+  await refuser(rembourser(3001));
+  await reussir(rembourser(3000));
+  assert.deepEqual((await reussir(rpc(jeton, 'lister_clients', { p_client_id: fiche.id })))[0].dettes, {});
+  // Caisse du responsable clôturée : laissée ouverte, elle bloquerait un essai le lendemain.
+  const moi = (await reussir(rpc(admin, 'ma_session'))).id;
+  const [caisse] = await reussir(api(`/rest/v1/cash_accounts?select=balance::text,cash_sessions(id)&user_id=eq.${moi}&currency=eq.CDF&cash_sessions.status=eq.open`, { jeton: admin }));
+  await reussir(rpc(admin, 'compter_caisse', { p_session_id: caisse.cash_sessions[0].id, p_counted: caisse.balance, p_notes: null }));
+  await reussir(rpc(admin, 'valider_cloture', { p_cle: uuid(), p_session_id: caisse.cash_sessions[0].id, p_expected_theoretical: caisse.balance, p_float_left: 0, p_notes: null }));
+
   // Réinitialisation pendant que le vendeur est connecté.
   await cliquer(page.locator('tr').filter({ hasText: vendeur.nom }), 'Mot de passe');
   await cliquer(fenetre(page), 'Créer un mot de passe provisoire');

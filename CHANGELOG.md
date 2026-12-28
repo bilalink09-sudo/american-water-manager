@@ -2,6 +2,14 @@
 
 ## [Non publié]
 
+### 2026-12-28 — Phase 5
+- Écran Ventes : paquets et bouteilles, comptant ou crédit, acompte, échéance, conseil du paquet, ouverture de caisse, historique, annulation par un responsable.
+- Clients et crédits : recherche, débiteurs, fiche, dettes par devise, remboursements et leur annulation.
+- Reçus de vente et de remboursement, consultables et imprimables en 58 mm, 80 mm et A4.
+- Paramètres : coordonnées du dépôt imprimées sur les reçus (super administrateur).
+- Migration `clients_et_recus` : table `depot`, fonctions `enregistrer_depot` et `lister_clients`.
+- Le tableau de bord utilise la taille réelle du paquet de chaque produit.
+
 ### 2026-12-26 — Projet Supabase de test
 - Migrations et Edge Function `comptes` installées sur `american-water-test`.
 - Essai automatisé sur le vrai service : `tests/reel/supabase.test.mjs`.

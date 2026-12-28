@@ -24,8 +24,9 @@ function alertes(caisses, estResponsable) {
   });
 }
 
-export async function afficher({ appeler, session }) {
-  const d = await appeler('tableau_de_bord');
+export async function afficher({ appeler, session, client, lire }) {
+  const [d, produits] = await Promise.all([appeler('tableau_de_bord'), lire(client.from('products').select('name, bottles_per_pack'))]);
+  const taille = new Map(produits.map((p) => [p.name, p.bottles_per_pack]));
   const estResponsable = session.compte.role !== 'seller';
   const portee = estResponsable ? '' : 'Mes ';
 
@@ -34,7 +35,7 @@ export async function afficher({ appeler, session }) {
     alertes(d.caisses, estResponsable),
     h('div', { class: 'indicateurs' },
       d.stock.map((s) => indicateur({ titre: d.stock.length > 1 ? `Stock : ${s.produit}` : 'Stock disponible',
-        valeurs: [formaterStock(s.bouteilles)], aide: `Total : ${pluriel(s.bouteilles, 'bouteille')}` })),
+        valeurs: [formaterStock(s.bouteilles, taille.get(s.produit))], aide: `Total : ${pluriel(s.bouteilles, 'bouteille')}` })),
       indicateur({ titre: estResponsable ? 'Ventes du jour' : `${portee}ventes du jour`, valeurs: parDevise(d.ventes),
         aide: `${pluriel(compter(d.ventes), 'vente')}, crédits compris` }),
       indicateur({ titre: estResponsable ? 'Encaissements du jour' : `${portee}encaissements du jour`, valeurs: parDevise(d.encaissements),
