@@ -92,6 +92,11 @@ Points que le cahier des charges ne tranchait pas.
 - Un responsable enregistre une vente refusée au nom du vendeur, une fois la cause corrigée, ou l'écarte avec un motif.
 - Une caisse ne peut pas être clôturée tant qu'une vente refusée de sa journée attend une décision.
 
+### Choix de la Phase 9
+
+- Sauvegarde avec `pg_dump` et `age`, sans service payant. Restauration dans un projet neuf seulement, jamais par-dessus une base existante.
+- Aucun index ajouté malgré l'avis de Supabase : avec 110 000 ventes, les écrans n'en ont pas besoin.
+
 ## 5. Questions ouvertes
 
 ### Pour terminer la Phase 1

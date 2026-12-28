@@ -84,6 +84,7 @@ export async function creerSupabaseLocal() {
       const r = await fetch(`${api}/${pathname.slice(9)}${search}`, { method: requete.method(), body: requete.postData() ?? undefined,
         headers: { 'content-type': 'application/json', ...autorisation, ...(envoyes.prefer && { prefer: envoyes.prefer }) } });
       if (etat.perdreReponse && pathname.startsWith('/rest/v1/rpc/')) {
+        if (etat.perdreReponse === 'puis coupure') etat.horsLigne = true;
         etat.perdreReponse = false;
         await r.text();
         return route.abort('connectionreset');

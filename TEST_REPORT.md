@@ -1,5 +1,51 @@
 # Rapport de tests
 
+## Phase 9 — 28 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur, Chromium 159 | 74 réussis sur 74 |
+| Tests SQL, sauvegarde comprise | 64 réussis sur 64 |
+| Tests unitaires | 29 réussis sur 29 |
+| Audit d'accessibilité axe (WCAG 2.1 A et AA), 14 pages, sous-pages et une fenêtre | aucun défaut détecté |
+| Dépendances (`npm audit`) | aucune faille connue |
+
+### Scénarios obligatoires, à la suite, sur un même dépôt
+
+| N° | Scénario | Résultat constaté |
+|---|---|---|
+| 1 | Réception de 50 paquets | Stock 600 |
+| 2 | Vente de 3 paquets | 13 500 FC, stock 564 |
+| 3 | Vente de 5 bouteilles | 2 500 FC, stock 559 |
+| 4 | 2 paquets + 3 bouteilles | 10 500 FC, stock 532 |
+| 5 | Crédit de 20 000 FC, 5 000 FC versés | Dette 15 000 FC, caisse +5 000 FC |
+| 6 | Remboursement partiel | Dette 10 000 FC |
+| 7 | Remboursement total | Dette 0 |
+| 8 | Vente de 41 paquets pour 40 en stock | Refusée, rien d'écrit |
+| 9 | Remboursement de 10 001 FC pour 10 000 FC dus | Refusé, rien d'écrit |
+| 10 | Pages et API interdites à un vendeur | 6 pages et 7 écritures refusées, 4 lectures vides |
+| 11 | Deux vendeurs, dernier paquet, au même instant | Une vente, un refus, stock 0 |
+| 12 | Réseau coupé juste après l'envoi | Une seule vente au retour |
+| 13 | Clôture avec −500 FC | Refusée sans explication, puis écart conservé |
+| 14 | Mélanges FC et USD | 4 opérations refusées, soldes inchangés |
+
+Bilan : 60 000 FC au rapport du jour, égal à la somme des ventes ; aucune incohérence.
+
+### Volume : 110 000 ventes, environ trois ans à 100 ventes par jour
+
+Vente 3 ms, tableau de bord 69 ms, rapport d'un an 246 ms, liste des dettes 113 ms, contrôle de cohérence 1,2 s. Base de 218 Mo. Mesures faites sur un serveur local, sans délai réseau.
+
+### Sauvegarde
+
+Faite pendant des ventes, restaurée dans une base neuve, identique pour les données, les règles et les droits ; le travail y reprend sans doublon ni saut de numéro. Mauvaise clé, fichier abîmé et base non vide : refusés sans rien écrire.
+
+### Non vérifié
+
+- Sauvegarde et restauration entre deux projets Supabase : il faut le mot de passe de la base et un second projet (Phase 10).
+- Comparaison des droits du projet Supabase de test avec les migrations par l'outil d'empreintes : non exécutée.
+- iPhone et Safari, Firefox, téléphones et imprimante réels, adresse publique.
+- Réglages Supabase encore à faire : inscription publique, règles de mot de passe, protection contre les mots de passe divulgués.
+
 ## Phase 8 — 28 décembre 2026
 
 | Contrôle | Résultat |

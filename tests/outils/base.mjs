@@ -19,12 +19,13 @@ const SIMULATION_SUPABASE = `
   create table auth.users (id uuid primary key, email text unique, encrypted_password text not null default gen_random_uuid()::text);
   create function auth.uid() returns uuid language sql stable as
     $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
+  create table auth.identities (user_id uuid not null references auth.users (id) on delete cascade, provider text not null);
 `;
 
 const DROITS = `
   grant usage on schema auth to awm_proprietaire, authenticated, anon, service_role;
   do $$ begin execute format('grant create on database %I to awm_proprietaire', current_database()); end $$;
-  grant select, references on auth.users to awm_proprietaire;
+  grant select, insert, references on auth.users, auth.identities to awm_proprietaire;
   grant create, usage on schema public to awm_proprietaire;
   grant usage on schema public to anon, authenticated, service_role;
   alter default privileges for role awm_proprietaire in schema public grant all on tables to anon, authenticated, service_role;
@@ -58,36 +59,7 @@ function demarrerServeur() {
   return { options: { host: dossier, user: 'postgres', database: 'postgres' }, arreter };
 }
 
-export async function creerBase() {
-  const url = process.env.AWM_TEST_DATABASE_URL;
-  const serveur = url ? { options: { connectionString: url }, arreter() {} } : demarrerServeur();
-  const nom = `awm_test_${randomUUID().replaceAll('-', '')}`;
-  const cible = url
-    ? { connectionString: Object.assign(new URL(url), { pathname: `/${nom}` }).href }
-    : { ...serveur.options, database: nom };
-
-  const racine = new pg.Client(serveur.options);
-  await racine.connect();
-  await racine.query('select pg_advisory_lock(4242)'); // les rôles sont communs à tout le serveur
-  for (const [role, attributs] of [['anon', ''], ['authenticated', ''], ['service_role', 'bypassrls'], ['awm_proprietaire', 'bypassrls']]) {
-    const { rowCount } = await racine.query('select from pg_roles where rolname = $1', [role]);
-    if (!rowCount) await racine.query(`create role ${role} nologin nosuperuser ${attributs}`);
-  }
-  await racine.query('select pg_advisory_unlock(4242)');
-  await racine.query(`create database ${nom}`);
-
-  const bassin = new pg.Pool({ ...cible, max: 12 });
-  const sql = (texte, params) => bassin.query(texte, params).then((r) => r.rows);
-  await sql(SIMULATION_SUPABASE);
-  await sql(DROITS);
-  const client = await bassin.connect();
-  await client.query('set role awm_proprietaire');
-  for (const fichier of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
-    await client.query(`begin; ${readFileSync(new URL(fichier, MIGRATIONS), 'utf8')}; commit;`);
-  }
-  await client.query('reset role');
-  client.release();
-
+function acces(bassin) {
   /** Exécute des requêtes dans une transaction, avec le rôle et le jeton que l'API utiliserait. */
   async function commeRole(role, id, action) {
     const c = await bassin.connect();
@@ -120,6 +92,39 @@ export async function creerBase() {
       transaction: (action) => commeRole(role, id, action),
     };
   }
+  return { utilisateur };
+}
+
+export async function creerBase() {
+  const url = process.env.AWM_TEST_DATABASE_URL;
+  const serveur = url ? { options: { connectionString: url }, arreter() {} } : demarrerServeur();
+  const nom = `awm_test_${randomUUID().replaceAll('-', '')}`;
+  const cible = url
+    ? { connectionString: Object.assign(new URL(url), { pathname: `/${nom}` }).href }
+    : { ...serveur.options, database: nom };
+
+  const racine = new pg.Client(serveur.options);
+  await racine.connect();
+  await racine.query('select pg_advisory_lock(4242)'); // les rôles sont communs à tout le serveur
+  for (const [role, attributs] of [['anon', ''], ['authenticated', ''], ['service_role', 'nologin bypassrls'], ['awm_proprietaire', 'login bypassrls']]) {
+    const { rowCount } = await racine.query('select from pg_roles where rolname = $1', [role]);
+    if (!rowCount) await racine.query(`create role ${role} nosuperuser ${attributs || 'nologin'}`);
+  }
+  await racine.query('select pg_advisory_unlock(4242)');
+  await racine.query(`create database ${nom}`);
+
+  const bassin = new pg.Pool({ ...cible, max: 12 });
+  const sql = (texte, params) => bassin.query(texte, params).then((r) => r.rows);
+  await sql(SIMULATION_SUPABASE);
+  await sql(DROITS);
+  const { utilisateur } = acces(bassin);
+  const client = await bassin.connect();
+  await client.query('set role awm_proprietaire');
+  for (const fichier of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
+    await client.query(`begin; ${readFileSync(new URL(fichier, MIGRATIONS), 'utf8')}; commit;`);
+  }
+  await client.query('reset role');
+  client.release();
 
   let numero = 0;
   async function connexion() {
@@ -143,14 +148,26 @@ export async function creerBase() {
     return u;
   }
 
-  /** Adresse de connexion pour un autre programme (PostgREST). */
-  const adresse = (role) => {
-    if (url) return Object.assign(new URL(cible.connectionString), { username: role }).href;
-    return `postgresql:///${nom}?host=${encodeURIComponent(cible.host)}&user=${role}`;
+  /** Adresse de connexion pour un autre programme (PostgREST, pg_dump). */
+  const adresse = (role, base = nom) => {
+    if (url) return Object.assign(new URL(cible.connectionString), { username: role, pathname: `/${base}` }).href;
+    return `postgresql:///${base}?host=${encodeURIComponent(cible.host)}&user=${role}`;
   };
 
+  /** Projet Supabase vide, sur le même serveur, pour essayer une restauration. */
+  async function projetNeuf() {
+    const autre = `${nom}_${(numero += 1)}`;
+    await racine.query(`create database ${autre}`);
+    const b = new pg.Pool({ connectionString: adresse('postgres', autre), max: 4 });
+    const requete = (texte, params) => b.query(texte, params).then((r) => r.rows);
+    await requete(SIMULATION_SUPABASE);
+    await requete(DROITS);
+    return { adresse: adresse('awm_proprietaire', autre), sql: requete, ...acces(b),
+      async fermer() { await b.end(); await racine.query(`drop database ${autre} with (force)`); } };
+  }
+
   return {
-    adresse,
+    adresse, projetNeuf,
     sql, connexion, changerMotDePasse, utilisateur, creer, superAdmin,
     admin: await creer('admin'),
     vendeur: await creer('seller'),

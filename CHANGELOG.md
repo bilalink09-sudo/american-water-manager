@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+### 2026-12-28 — Phase 9
+- Sauvegarde chiffrée et restauration vérifiée (`scripts/sauvegarder.mjs`, `scripts/restaurer.mjs`).
+- Les 14 scénarios obligatoires rejoués à la suite depuis l'écran.
+- Essais d'attaque : textes piégés sur chaque page, appels malformés de toutes les fonctions.
+
 ### 2026-12-28 — Phase 8
 - Application installable, qui démarre et se consulte sans réseau.
 - Ventes au comptant hors connexion : reçu provisoire, envoi automatique, état toujours visible.

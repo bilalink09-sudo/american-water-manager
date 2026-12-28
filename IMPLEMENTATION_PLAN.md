@@ -15,7 +15,7 @@ Chaque phase se termine par des tests exécutés, la mise à jour des documents 
 | 6. Caisse | Sessions, dépenses, change, clôtures, écarts | Phase 5 | **Réalisée et testée**, y compris sur Supabase |
 | 7. Administration | Utilisateurs, rapports, audit | Phase 6 | **Réalisée et testée**, y compris sur Supabase |
 | 8. Hors connexion | Service Worker, file d'attente, conflits | Q7 | **Réalisée et testée**, y compris sur Supabase |
-| 9. Tests complets | Scénarios ci-dessous, sécurité, restauration | Phase 8 | À faire |
+| 9. Tests complets | Scénarios ci-dessous, sécurité, restauration | Phase 8 | **Réalisée et testée** ; restauration entre deux projets Supabase en Phase 10 |
 | 10. Production | Déploiement, données d'ouverture, guides, formation | Accord explicite | À faire |
 
 **Point d'attention.** Une vente encaissée écrit dans la caisse. Les tables et fonctions de caisse sont donc créées dès la Phase 2 ; la Phase 6 en développe les écrans et la clôture. De même, les clés d'idempotence existent dès la Phase 2, pas seulement en Phase 8.

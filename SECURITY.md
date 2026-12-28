@@ -72,3 +72,9 @@ Prévenir directement le propriétaire du projet, sans ouvrir de ticket public.
 - L'heure d'une vente différée est déclarée par l'appareil. Elle doit tomber dans une caisse ouverte ce jour-là ; la vente est marquée « hors connexion » dans l'historique et l'audit.
 - Un appareil déjà connecté montre ses dernières données sans réseau, même si le compte vient d'être désactivé. Protéger les téléphones par un code.
 - Le Service Worker n'intercepte jamais les échanges avec Supabase.
+
+## Sauvegardes
+
+- Chiffrées pour une clé publique : la machine qui sauvegarde ne peut pas les relire. La clé privée reste hors ligne.
+- Le mot de passe de la base n'apparaît ni dans les commandes lancées ni dans les messages.
+- Une restauration est refusée si une donnée, une règle ou un droit diffère de l'original. Voir [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md).

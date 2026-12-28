@@ -2,7 +2,7 @@
 
 Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionnements, stock, ventes, crédits, remboursements, dépenses, caisses FC et USD, clôtures et rapports. Projet porté par **BM Tech Africa**.
 
-> **État : Phases 1 à 8 réalisées, base et comptes vérifiés sur un vrai projet Supabase de test.** Connexion, comptes, produits, prix, fournisseurs, approvisionnements, stock, ventes, clients, crédits, remboursements, reçus, clôtures de caisse, dépenses, change, rapports et journal d'audit fonctionnent. L'application s'installe sur un téléphone et permet de vendre au comptant sans réseau.
+> **État : Phases 1 à 9 réalisées, base et comptes vérifiés sur un vrai projet Supabase de test.** Connexion, comptes, produits, prix, fournisseurs, approvisionnements, stock, ventes, clients, crédits, remboursements, reçus, clôtures de caisse, dépenses, change, rapports et journal d'audit fonctionnent. L'application s'installe sur un téléphone et permet de vendre au comptant sans réseau.
 
 ## Documents
 
@@ -14,6 +14,7 @@ Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionneme
 | [SECURITY.md](SECURITY.md) | Règles de sécurité et permissions |
 | [DATABASE.md](DATABASE.md) | Tables, fonctions et règles de la base |
 | [TEST_REPORT.md](TEST_REPORT.md) | Tests réellement exécutés |
+| [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md) | Sauvegarder et restaurer la base |
 | [DECISIONS.md](DECISIONS.md) | Règles confirmées, choix techniques, **questions ouvertes** |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des modifications |
 
