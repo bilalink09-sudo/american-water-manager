@@ -154,6 +154,16 @@ export async function creerBase() {
     return `postgresql:///${base}?host=${encodeURIComponent(cible.host)}&user=${role}`;
   };
 
+  /** Les connexions se ferment de façon asynchrone : attendre avant de supprimer une base. */
+  async function supprimer(laquelle) {
+    for (let i = 0; i < 100; i += 1) {
+      const { rowCount } = await racine.query('select from pg_stat_activity where datname = $1', [laquelle]);
+      if (!rowCount) break;
+      await new Promise((ok) => setTimeout(ok, 20));
+    }
+    await racine.query(`drop database ${laquelle}`);
+  }
+
   /** Projet Supabase vide, sur le même serveur, pour essayer une restauration. */
   async function projetNeuf() {
     const autre = `${nom}_${(numero += 1)}`;
@@ -163,7 +173,7 @@ export async function creerBase() {
     await requete(SIMULATION_SUPABASE);
     await requete(DROITS);
     return { adresse: adresse('awm_proprietaire', autre), sql: requete, ...acces(b),
-      async fermer() { await b.end(); await racine.query(`drop database ${autre} with (force)`); } };
+      async fermer() { await b.end(); await supprimer(autre); } };
   }
 
   return {
@@ -179,13 +189,7 @@ export async function creerBase() {
     anomalies: () => sql('select * from private.anomalies()'),
     async fermer() {
       await bassin.end();
-      // Les connexions se ferment de façon asynchrone : attendre avant de supprimer la base.
-      for (let i = 0; i < 100; i += 1) {
-        const { rowCount } = await racine.query('select from pg_stat_activity where datname = $1', [nom]);
-        if (!rowCount) break;
-        await new Promise((ok) => setTimeout(ok, 20));
-      }
-      await racine.query(`drop database ${nom}`);
+      await supprimer(nom);
       await racine.end();
       serveur.arreter();
     },

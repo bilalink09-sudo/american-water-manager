@@ -39,6 +39,8 @@ Vente 3 ms, tableau de bord 69 ms, rapport d'un an 246 ms, liste des dettes 113 
 
 Faite pendant des ventes, restaurée dans une base neuve, identique pour les données, les règles et les droits ; le travail y reprend sans doublon ni saut de numéro. Mauvaise clé, fichier abîmé et base non vide : refusés sans rien écrire.
 
+Défaut trouvé par les contrôles GitHub et corrigé : une vente pendant la sauvegarde provoquait une fausse alerte à la restauration.
+
 ### Non vérifié
 
 - Sauvegarde et restauration entre deux projets Supabase : il faut le mot de passe de la base et un second projet (Phase 10).

@@ -16,6 +16,14 @@ select json_build_object('objet', 'auth.users', 'nombre', count(*),
 select json_build_object('objet', 'auth.identities', 'nombre', count(*),
   'empreinte', md5(coalesce(string_agg(concat_ws('|', user_id, provider), ',' order by user_id, provider collate "C"), ''))) from auth.identities;
 
+-- Un compteur avance même hors de la vue figée : sa valeur exacte peut différer après une vente
+-- simultanée. Il doit seulement ne jamais être en retard sur les lignes (0 = correct).
+select format('select json_build_object(''objet'', %L, ''nombre'', (select count(*) from %I.%I t where t.%I > (select case when is_called then last_value else 0 end from %s)), ''empreinte'', '''')',
+  'compteur ' || n.nspname || '.' || c.relname, n.nspname, c.relname, a.attname, pg_catalog.pg_get_serial_sequence(format('%I.%I', n.nspname, c.relname), a.attname))
+from pg_catalog.pg_attribute a join pg_catalog.pg_class c on c.oid = a.attrelid join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+where n.nspname in ('public', 'private') and c.relkind = 'r' and a.attidentity <> ''
+order by 1 \gexec
+
 -- Structure, règles et droits : une restauration qui ouvrirait un accès serait détectée ici.
 with espaces as (
   select oid, nspname from pg_catalog.pg_namespace where nspname in ('public', 'private')
@@ -42,8 +50,6 @@ with espaces as (
   union all
   select 'RLS', concat_ws('|', c.oid::regclass, c.relrowsecurity, c.relforcerowsecurity)
     from pg_catalog.pg_class c join espaces e on e.oid = c.relnamespace where c.relkind = 'r'
-  union all
-  select 'compteurs', concat_ws('|', schemaname, sequencename, last_value) from pg_catalog.pg_sequences where schemaname in ('public', 'private')
   union all
   select 'droits', concat_ws('|', o.nom, case d.grantee when 0 then 'public' else pg_catalog.pg_get_userbyid(d.grantee) end, d.privilege_type)
     from (

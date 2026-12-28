@@ -2,15 +2,15 @@
 import test, { after, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { creerBase, refus, uuid } from '../outils/base.mjs';
 
-let b, dossier, cles, neuf, fichier, vente;
+let b, dossier, temporaire, cles, neuf, fichier, vente;
 const cleVente = uuid();
 const lancer = (script, argument, env) => new Promise((ok) => {
-  execFile('node', [new URL(`../../scripts/${script}.mjs`, import.meta.url).pathname, argument], { env: { ...process.env, ...env } },
+  execFile('node', [new URL(`../../scripts/${script}.mjs`, import.meta.url).pathname, argument], { env: { ...process.env, TMPDIR: temporaire, ...env } },
     (erreur, sortie, plainte) => ok({ code: erreur?.code ?? 0, texte: sortie + plainte }));
 });
 const nouvelleCle = (nom) => {
@@ -23,6 +23,8 @@ const vendre = (qui, packs, cle = uuid()) => qui.rpc('enregistrer_vente', { p_cl
 
 before(async () => {
   dossier = mkdtempSync(join(tmpdir(), 'awm-essai-'));
+  temporaire = join(dossier, 'temporaire');
+  mkdirSync(temporaire);
   cles = nouvelleCle('cle');
   b = await creerBase();
   await b.sql(`insert into auth.identities select id, 'email' from auth.users;
@@ -34,7 +36,7 @@ before(async () => {
   // Un peu de tout : vente, crédit, remboursement, annulation, dépense, change, écart, refus.
   const { admin, vendeur, vendeur2 } = b;
   const [fc, usd] = [await b.principale('CDF'), await b.principale('USD')];
-  await admin.rpc('enregistrer_approvisionnement', { p_cle: uuid(), p_items: [{ product_id: b.produit, packs: 50 }] });
+  await admin.rpc('enregistrer_approvisionnement', { p_cle: uuid(), p_items: [{ product_id: b.produit, packs: 50000 }] });
   for (const u of [admin, vendeur, vendeur2]) await u.rpc('ouvrir_caisse', { p_currency: 'CDF' });
   vente = await vendre(vendeur, 3, cleVente);
   const erreur = await vendre(vendeur, 1);
@@ -59,7 +61,7 @@ after(async () => { await neuf?.fermer(); await b?.fermer(); if (dossier) rmSync
 describe('sauvegarde et restauration', { concurrency: false }, () => {
   test('sauvegarde faite pendant des ventes, illisible sans la clé privée', async () => {
     let actif = true;
-    const ventes = (async () => { let n = 0; while (actif) { await vendre(b.vendeur, 1).catch(() => {}); n += 1; } return n; })();
+    const ventes = (async () => { let n = 0; while (actif) { await vendre(b.vendeur, 1); n += 1; } return n; })();
     const r = await lancer('sauvegarder', dossier, { AWM_BASE_URL: b.adresse('awm_proprietaire'), AWM_CLE_SAUVEGARDE: cles.publique });
     actif = false;
     assert.ok(await ventes > 3);
@@ -117,6 +119,6 @@ describe('sauvegarde et restauration', { concurrency: false }, () => {
     const r = await lancer('sauvegarder', dossier, { AWM_BASE_URL: b.adresse('awm_proprietaire'), AWM_CLE_SAUVEGARDE: secrete });
     assert.equal(r.code, 1);
     assert.ok(!r.texte.includes(secrete));
-    assert.deepEqual(readdirSync(tmpdir()).filter((f) => f.startsWith('awm-sauvegarde-')), []);
+    assert.deepEqual(readdirSync(temporaire), []);
   });
 });
