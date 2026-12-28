@@ -4,11 +4,14 @@ import { bouton, champ, compteur, confirmer, DEVISES, etiquette, formulaire, lis
 import { h } from '../ui/dom.js';
 import { choisirClient, texteDettes } from './choix-client.js';
 import { chargerCaisses, creerMaCaisse, nomCaisse, nomDevise, tarifsActuels } from './commun-caisse.js';
-import { montrerRecu } from './recu.js';
+import { chargerDepot, montrerRecu, montrerRecuProvisoire } from './recu.js';
+import { ventesDeCetAppareil, ventesRefusees } from './ventes-en-attente.js';
+import { heureCorrigee } from '../offline/horloge.js';
 
 const TYPES = [['cash', 'Comptant'], ['credit', 'À crédit']];
 
 function nouvelleVente(outils, { produits, maCaisse, tarifs: tarifsLus }) {
+  const { file, reseau } = outils;
   const enregistrer = outils.operation('enregistrer_vente');
   let tarifs = tarifsLus;
   let client = null;
@@ -87,16 +90,35 @@ function nouvelleVente(outils, { produits, maCaisse, tarifs: tarifsLus }) {
     const { lignes, total: somme } = lire(v);
     if (lignes.length === 0) throw new Error('Indiquez le nombre de paquets ou de bouteilles.');
     const credit = v.type === 'credit';
+    const coupe = reseau.horsLigne && !await reseau.verifier();
+    if (credit && coupe) throw new Error('Une vente à crédit exige une connexion Internet.');
     if (credit && !client) throw new Error('Une vente à crédit exige un client : choisissez-le ou créez sa fiche.');
     const acompte = credit && !/^[\s0]*$/.test(v.acompte) ? lireMontant(v.acompte, v.devise) : null;
     if (acompte && comparer(acompte, somme) > 0) throw new Error('Le montant payé dépasse le total de la vente.');
     const paye = credit ? acompte ?? '0' : somme;
     const raison = maCaisse.blocage(v.devise);
     if (raison) throw new Error(raison);
+    if (coupe) {
+      const manque = produits.find((p) => lignes.filter((l) => l.produit === p).reduce((n, l) => n + l.quantite * (l.unite === 'pack' ? p.bottles_per_pack : 1), 0) > p.stock);
+      if (manque) throw new Error(`${manque.name} : hors connexion, impossible de vendre plus que le dernier stock connu (${formaterStock(manque.stock, manque.bottles_per_pack)}).`);
+    }
     if ((!credit || acompte) && !await maCaisse.exiger(v.devise)) return;
     actualiser();
 
+    const articlesVendus = produits.map((p) => ({ product_id: p.id, packs: lireQuantite(v[`paquets-${p.id}`]), bottles: lireQuantite(v[`bouteilles-${p.id}`]) })).filter((i) => i.packs + i.bottles > 0);
+    /** Garde la vente sur l'appareil. La clé d'un envoi interrompu est reprise : le serveur ne la comptera qu'une fois. */
+    const mettreEnAttente = async (cle, heure) => {
+      try {
+        return await file.ajouter({ cle: cle ?? crypto.randomUUID(), nom: outils.session.compte.nom,
+          args: { p_currency: v.devise, p_items: articlesVendus, p_expected_total: somme, p_customer_id: client?.id ?? null, p_sold_at: heure },
+          affichage: { client: client?.nom ?? null, lignes: lignes.map((l) => ({ nom: l.produit.name, mot: l.mot, quantite: l.quantite, unitaire: l.unitaire, montant: l.montant })) } });
+      } catch (erreur) {
+        throw new Error('Connexion coupée, et cet appareil n’a pas pu garder la vente. Réessayez ; sinon, notez-la sur papier et vérifiez l’historique dès le retour du réseau.', { cause: erreur });
+      }
+    };
+
     let resultat;
+    let enAttente = null;
     const fait = await confirmer({
       titre: 'Confirmer la vente',
       contenu: recapitulatif([
@@ -105,16 +127,22 @@ function nouvelleVente(outils, { produits, maCaisse, tarifs: tarifsLus }) {
         client && ['Client', client.nom],
         [credit ? 'Payé maintenant' : 'À encaisser', formaterMontant(paye, v.devise)],
         credit && ['Reste à payer', formaterMontant(soustraire(somme, paye), v.devise)],
+        reseau.horsLigne && ['Connexion', 'Hors connexion : reçu provisoire'],
       ]),
       bouton: credit ? 'Enregistrer la vente à crédit' : 'Encaisser et enregistrer',
       envoyer: async () => {
+        const heure = heureCorrigee().toISOString();
         try {
           resultat = await enregistrer({
             p_kind: v.type, p_currency: v.devise, p_expected_total: somme,
-            p_items: produits.map((p) => ({ product_id: p.id, packs: lireQuantite(v[`paquets-${p.id}`]), bottles: lireQuantite(v[`bouteilles-${p.id}`]) })).filter((i) => i.packs + i.bottles > 0),
+            p_items: articlesVendus,
             p_customer_id: client?.id ?? null, p_paid: credit ? acompte : null, p_due_date: (credit && v.echeance) || null,
           });
         } catch (erreur) {
+          if (!credit && ['reseau', 'hors_ligne'].includes(erreur.code)) {
+            enAttente = await mettreEnAttente(erreur.cle, heure);
+            return;
+          }
           if (erreur.code === 'total_different') { // un prix vient de changer : l'écran se met à jour derrière la fenêtre
             tarifs = await tarifsActuels(outils, produits);
             actualiser();
@@ -124,6 +152,17 @@ function nouvelleVente(outils, { produits, maCaisse, tarifs: tarifsLus }) {
       },
     });
     if (!fait) return;
+    if (enAttente) {
+      // Simple réponse perdue ? Le numéro officiel arrive alors tout de suite.
+      if (await reseau.verifier()) await file.synchroniser();
+      const etat = (await file.miennes()).find((x) => x.cle === enAttente.cle) ?? enAttente;
+      if (etat.etat !== 'enregistree') {
+        await outils.recharger();
+        if (etat.etat === 'attente') await montrerRecuProvisoire(outils, etat);
+        return;
+      }
+      resultat = etat;
+    }
     await outils.recharger(`Vente ${resultat.reference} enregistrée.`);
     await montrerRecu(outils, 'vente', resultat.id);
   }
@@ -169,14 +208,14 @@ export function historiqueVentes(outils, { titre, vide, clientId }) {
   return listePaginee({
     titre, vide,
     charger: (debut, nombre) => {
-      const requete = client.from('sales').select(`id, reference, kind, currency, total::text, created_at, sold_at, cancelled_at, cancel_reason,
+      const requete = client.from('sales').select(`id, reference, kind, currency, total::text, created_at, sold_at, offline, cancelled_at, cancel_reason,
         customers(name), profiles!sold_by(full_name), credits(remaining::text), sale_items(id, unit, quantity, products(name))`);
       return lire((clientId ? requete.eq('customer_id', clientId) : requete)
         .order('created_at', { ascending: false }).order('id').range(debut, debut + nombre - 1));
     },
     colonnes: [
       { titre: 'Référence', valeur: (v) => v.reference },
-      { titre: 'Date', valeur: (v) => formaterDate(v.sold_at) },
+      { titre: 'Date', valeur: (v) => h('span', {}, formaterDate(v.sold_at), v.offline && h('small', {}, ' hors connexion')) },
       responsable && { titre: 'Vendeur', valeur: (v) => v.profiles.full_name },
       !clientId && { titre: 'Client', valeur: (v) => v.customers?.name ?? '—' },
       { titre: 'Articles', valeur: (v) => {
@@ -195,14 +234,31 @@ export function historiqueVentes(outils, { titre, vide, clientId }) {
   });
 }
 
-export async function afficher(outils) {
-  const { client, lire, session } = outils;
-  const [lus, maCaisse, historique] = await Promise.all([
+/** Tout ce qu'il faut pour vendre, avec ou sans connexion. Le stock est diminué des ventes en attente. */
+async function chargerVente(outils) {
+  const { client, lire, file } = outils;
+  const [lus, maCaisse, enAttente] = await Promise.all([
     lire(client.from('products').select('id, name, bottles_per_pack, stock_balances(bottles)').eq('active', true).order('name')),
     creerMaCaisse(outils),
-    historiqueVentes(outils, { titre: session.compte.role === 'seller' ? 'Mes ventes' : 'Historique des ventes', vide: 'Aucune vente enregistrée.' }),
+    file.miennes().catch(() => []),
   ]);
-  const produits = lus.map((p) => ({ ...p, stock: p.stock_balances.bottles }));
-  const tarifs = await tarifsActuels(outils, produits);
-  return h('div', {}, h('div', { class: 'entete-page' }, h('h1', {}, 'Ventes')), nouvelleVente(outils, { produits, maCaisse, tarifs }), historique);
+  const reserve = (p) => enAttente.filter((v) => v.etat === 'attente').flatMap((v) => v.args.p_items).filter((i) => i.product_id === p.id)
+    .reduce((n, i) => n + i.packs * p.bottles_per_pack + i.bottles, 0);
+  const produits = lus.map((p) => ({ ...p, stock: Math.max(0, p.stock_balances.bottles - reserve(p)) }));
+  return { produits, maCaisse, tarifs: await tarifsActuels(outils, produits) };
+}
+
+/** Garde d'avance sur l'appareil les données nécessaires à une vente hors connexion. */
+export const preparerHorsConnexion = (outils) => Promise.all([chargerVente(outils), chargerDepot(outils)]);
+
+export async function afficher(outils) {
+  const vendeur = outils.session.compte.role === 'seller';
+  const [vente, historique, appareil] = await Promise.all([
+    chargerVente(outils),
+    historiqueVentes(outils, { titre: vendeur ? 'Mes ventes' : 'Historique des ventes', vide: 'Aucune vente enregistrée.' })
+      .catch((erreur) => { if (erreur.code !== 'hors_ligne') throw erreur; return message('alerte', `Historique : ${erreur.message}`); }),
+    ventesDeCetAppareil(outils),
+  ]);
+  return h('div', {}, h('div', { class: 'entete-page' }, h('h1', {}, 'Ventes')),
+    !vendeur && await ventesRefusees(outils, vente.produits), appareil, nouvelleVente(outils, vente), historique);
 }

@@ -5,6 +5,7 @@ import { h } from '../ui/dom.js';
 const ACTIONS = {
   connexion: 'Connexion',
   'vente.creation': 'Vente', 'vente.annulation': 'Vente annulée',
+  'vente.refus': 'Vente hors connexion refusée', 'vente.refus_enregistre': 'Vente refusée puis enregistrée', 'vente.refus_ecarte': 'Vente refusée écartée',
   'remboursement.creation': 'Remboursement', 'remboursement.annulation': 'Remboursement annulé',
   'approvisionnement.creation': 'Approvisionnement', 'approvisionnement.annulation': 'Approvisionnement annulé',
   'stock.ajustement': 'Casse ou perte', 'stock.inventaire': 'Inventaire',

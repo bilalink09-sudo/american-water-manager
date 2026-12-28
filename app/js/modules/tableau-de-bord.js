@@ -25,13 +25,15 @@ function alertes(caisses, estResponsable) {
 }
 
 export async function afficher({ appeler, session, client, lire }) {
-  const [d, produits] = await Promise.all([appeler('tableau_de_bord'), lire(client.from('products').select('name, bottles_per_pack'))]);
+  const [d, produits, refus] = await Promise.all([appeler('tableau_de_bord'), lire(client.from('products').select('name, bottles_per_pack')),
+    session.compte.role === 'seller' ? [] : lire(client.from('refused_sales').select('id').is('resolved_at', null))]);
   const taille = new Map(produits.map((p) => [p.name, p.bottles_per_pack]));
   const estResponsable = session.compte.role !== 'seller';
   const portee = estResponsable ? '' : 'Mes ';
 
   return h('div', {},
     h('div', { class: 'entete-page' }, h('h1', {}, 'Tableau de bord'), h('p', { class: 'aide' }, `Journée du ${formaterJour(d.jour)}`)),
+    refus.length > 0 && message('alerte', `${pluriel(refus.length, 'vente')} hors connexion ${refus.length > 1 ? 'refusées attendent' : 'refusée attend'} votre décision. `, h('a', { href: '#/ventes' }, 'Voir les ventes')),
     alertes(d.caisses, estResponsable),
     h('div', { class: 'indicateurs' },
       d.stock.map((s) => indicateur({ titre: d.stock.length > 1 ? `Stock : ${s.produit}` : 'Stock disponible',

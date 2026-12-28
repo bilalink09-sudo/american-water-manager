@@ -17,6 +17,7 @@
 | `20261228120000_clients_et_recus` | Coordonnées des reçus, liste des clients et de leurs dettes |
 | `20261228180000_controles_et_resumes_de_caisse` | Contrôles de la caisse principale, résumés de session et de dépenses |
 | `20261228220000_rapports_et_correction_de_caisse` | Rapport d'activité, correction de la caisse principale |
+| `20261228235000_ventes_hors_connexion` | Envoi des ventes différées, refus et résolution |
 
 Le projet de test a reçu ces migrations par le connecteur Supabase : mêmes noms et même contenu (empreintes comparées), mais numéros de version différents. Avant d'utiliser `supabase db push` sur ce projet, aligner son historique avec `supabase migration repair`.
 
@@ -59,6 +60,7 @@ cash_accounts ─┬─ cash_sessions ── cash_closings
 | `cash_closings` | Clôtures | Écart calculé ; note obligatoire si écart | Idem |
 | `cash_movements` | Journal de caisse | Ajout seul ; positif = entrée | Idem |
 | `cash_controls` | Comptages de la caisse principale | Ajout seul ; écart calculé, note obligatoire si écart ; ne modifie pas le solde | Resp. |
+| `refused_sales` | Ventes hors connexion refusées | Ni suppression ni changement du contenu ; bloque la clôture jusqu'à la décision | Resp. ; vendeur : les siennes |
 | `cash_corrections` | Corrections après contrôle | Ajout seul ; une par contrôle, seulement sur le dernier | Resp. |
 | `expense_categories`, `expenses` | Dépenses | | Resp. |
 | `currency_exchanges` | Change | Devises différentes ; taux en CDF pour 1 USD | Resp. |
@@ -76,7 +78,7 @@ Les opérations financières et de stock prennent en premier `p_cle`, un UUID cr
 
 | Domaine | Fonctions |
 |---|---|
-| Ventes | `enregistrer_vente`, `enregistrer_remboursement`, `annuler_vente`, `annuler_remboursement` |
+| Ventes | `enregistrer_vente`, `synchroniser_vente`, `resoudre_vente_refusee`, `enregistrer_remboursement`, `annuler_vente`, `annuler_remboursement` |
 | Stock | `enregistrer_approvisionnement`, `annuler_approvisionnement`, `ajuster_stock`, `inventorier_stock` |
 | Caisse | `ouvrir_caisse`, `compter_caisse`, `renvoyer_comptage`, `valider_cloture`, `rouvrir_caisse`, `transferer_fonds`, `mouvement_externe`, `enregistrer_change`, `controler_caisse_principale`, `corriger_caisse_principale`, `resumer_session` |
 | Dépenses | `enregistrer_depense`, `annuler_depense`, `enregistrer_categorie_depense`, `resumer_depenses` |

@@ -48,6 +48,7 @@ export async function creerMaCaisse(outils) {
     const raison = blocage(devise);
     if (raison) throw new Error(raison);
     if (etat(devise) === 'open') return true;
+    if (outils.reseau.horsLigne) throw new Error(`Votre caisse ${nomDevise(devise)} n’a pas été ouverte aujourd’hui. L’ouverture exige une connexion.`);
     const solde = compte(devise)?.balance ?? '0';
     const fait = await confirmer({
       titre: `Ouvrir votre caisse ${nomDevise(devise)} ?`,

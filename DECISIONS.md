@@ -84,6 +84,14 @@ Points que le cahier des charges ne tranchait pas.
 - Au-delà de 63 jours, l'évolution est regroupée par mois.
 - Un administrateur consulte tous les rapports, car il a déjà accès aux opérations qui les composent ; le journal d'audit reste réservé au super administrateur.
 
+### Choix de la Phase 8
+
+- Hors connexion, une vente exige une caisse ouverte le jour même avec du réseau, et ne dépasse pas le dernier stock connu.
+- Une réponse perdue pendant une vente au comptant met la vente en attente avec la même clé : elle n'est jamais comptée deux fois.
+- Si le prix a changé avant la vente hors connexion, le serveur refuse. Un responsable écarte la vente et la fait ressaisir : aucune exception de prix n'est prévue.
+- Un responsable enregistre une vente refusée au nom du vendeur, une fois la cause corrigée, ou l'écarte avec un motif.
+- Une caisse ne peut pas être clôturée tant qu'une vente refusée de sa journée attend une décision.
+
 ## 5. Questions ouvertes
 
 ### Pour terminer la Phase 1

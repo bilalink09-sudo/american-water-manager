@@ -119,14 +119,15 @@ describe('application', { concurrency: false }, () => {
     await fermer();
   });
 
-  test('coupure réseau : message clair, puis reprise', async () => {
+  test('coupure réseau : état affiché, page non gardée refusée clairement, puis reprise', async () => {
     const { page, fermer } = await ouvrir({ chemin: '#/mon-compte' });
     await connecter(page, base.vendeur);
     await titre(page, 'Mon compte');
     supabase.etat.horsLigne = true;
     try {
       await page.getByRole('link', { name: 'Tableau de bord' }).click();
-      await page.getByText('Serveur injoignable').waitFor();
+      await page.getByText('n’ont pas été gardées sur cet appareil').waitFor();
+      await page.locator('.synchro').getByText('Hors connexion.').waitFor();
     } finally {
       supabase.etat.horsLigne = false;
     }

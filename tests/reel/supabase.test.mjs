@@ -33,7 +33,6 @@ async function ouvrir(email, motDePasse) {
   const contexte = await navigateur.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await contexte.newPage();
   page.setDefaultTimeout(15000);
-  await page.route('**/config.json', (r) => r.fulfill({ json: CONFIG }));
   await page.goto(adresse);
   await page.getByLabel('Adresse e-mail').fill(email);
   await page.getByLabel('Mot de passe').fill(motDePasse);
@@ -43,7 +42,7 @@ async function ouvrir(email, motDePasse) {
 
 before(async () => {
   assert.ok(URL_API && CLE && EMAIL && SECRET, 'Variables manquantes');
-  serveur = creerServeur();
+  serveur = creerServeur({ fichiers: { 'config.json': JSON.stringify(CONFIG) } });
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
   adresse = `http://127.0.0.1:${serveur.address().port}${BASE}`;
   navigateur = await chromium.launch(HTTPS_PROXY ? { proxy: { server: HTTPS_PROXY, bypass: '127.0.0.1' } } : {});
@@ -116,6 +115,25 @@ test('vraie connexion, compte créé, mot de passe provisoire, vente et réiniti
   assert.deepEqual(fiche.dettes, { CDF: '3000.00' });
   await refuser(rpc(jeton, 'enregistrer_depot', { p_name: 'Pirate', p_address: '', p_phone: '', p_legal: '', p_footer: '' }), 'acces_refuse');
 
+  // Vraie coupure : vente gardée sur l'appareil, puis envoyée seule au retour du réseau.
+  await cliquer(fenetre(autre), 'Fermer');
+  await autre.waitForTimeout(3000); // copie des données sur l'appareil
+  await autre.context().setOffline(true);
+  await autre.reload();
+  await titre(autre, 'Ventes');
+  await autre.getByLabel('Paquets', { exact: true }).fill('1');
+  await cliquer(autre, 'Vérifier la vente');
+  await cliquer(fenetre(autre), 'Encaisser et enregistrer');
+  await autre.locator('.recu').getByText('REÇU PROVISOIRE').waitFor();
+  await cliquer(fenetre(autre), 'Fermer');
+  await autre.context().setOffline(false);
+  await autre.getByText('Enregistrée', { exact: true }).waitFor({ timeout: 30000 });
+  assert.equal((await reussir(api('/rest/v1/sales?select=id&offline=eq.true', { jeton }))).length, 1);
+  const refusee = { p_cle: uuid(), p_currency: 'CDF', p_items: [{ product_id: produit.id, packs: 1 }], p_expected_total: 1, p_customer_id: null, p_sold_at: new Date().toISOString() };
+  assert.equal((await reussir(rpc(jeton, 'synchroniser_vente', refusee))).code, 'total_different');
+  await reussir(rpc(admin, 'resoudre_vente_refusee', { p_cle: uuid(), p_id: refusee.p_cle, p_decision: 'dismissed', p_reason: 'Essai' }));
+  assert.equal((await reussir(rpc(jeton, 'synchroniser_vente', refusee))).etat, 'ecartee');
+
   await rpc(admin, 'ouvrir_caisse', { p_currency: 'CDF' }); // peut déjà être ouverte
   const [credit] = await reussir(api(`/rest/v1/credits?select=id&customer_id=eq.${fiche.id}`, { jeton: admin }));
   const rembourser = (montant) => rpc(admin, 'enregistrer_remboursement', { p_cle: uuid(), p_credit_id: credit.id, p_currency: 'CDF', p_amount: montant });
@@ -133,7 +151,7 @@ test('vraie connexion, compte créé, mot de passe provisoire, vente et réiniti
   await autre.reload();
   await titre(autre, 'Caisse');
   await cliquer(autre, 'Compter pour clôturer');
-  await fenetre(autre).getByLabel('Montant compté').fill('12000');
+  await fenetre(autre).getByLabel('Montant compté').fill('16500');
   await cliquer(fenetre(autre), 'Envoyer le comptage');
   await autre.getByText('En attente de validation').waitFor();
   await refuser(rpc(jeton, 'enregistrer_vente', { ...vente, p_cle: uuid() }), 'caisse_non_ouverte');
@@ -157,7 +175,7 @@ test('vraie connexion, compte créé, mot de passe provisoire, vente et réiniti
   // Rapport à l'écran ; audit et correction fermés à un administrateur.
   await page.getByRole('link', { name: 'Rapports' }).click();
   await titre(page, 'Rapports');
-  await page.locator('tr').filter({ hasText: vendeur.nom }).getByText('15\u00a0000\u00a0FC').waitFor();
+  await page.locator('tr').filter({ hasText: vendeur.nom }).getByText('19\u00a0500\u00a0FC').waitFor();
   const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kinshasa' }).format(new Date());
   await refuser(rpc(jeton, 'rapport_activite', { p_du: jour, p_au: jour }), 'acces_refuse');
   await refuser(rpc(admin, 'corriger_caisse_principale', { p_cle: uuid(), p_control_id: uuid(), p_reason: 'essai' }), 'acces_refuse');

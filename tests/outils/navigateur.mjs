@@ -9,26 +9,28 @@ export const CONFIG = { environnement: 'test', supabaseUrl: URL_SUPABASE, supaba
 export const normaliser = (texte) => texte.replaceAll('\u00a0', ' ');
 
 export async function preparer() {
-  const serveur = creerServeur();
+  const site = { coupe: false, fichiers: { 'config.json': JSON.stringify(CONFIG) } };
+  const serveur = creerServeur(site);
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
   const adresse = `http://127.0.0.1:${serveur.address().port}${BASE}`;
   const [supabase, navigateur] = await Promise.all([creerSupabaseLocal(), chromium.launch()]);
 
-  async function ouvrir({ config = CONFIG, taille = { width: 1366, height: 768 }, chemin = '' } = {}) {
-    const contexte = await navigateur.newContext({ viewport: taille });
+  async function ouvrir({ config = CONFIG, taille = { width: 1366, height: 768 }, chemin = '', installee = false } = {}) {
+    // « installee » : avec le Service Worker, comme sur un vrai appareil.
+    const contexte = await navigateur.newContext({ viewport: taille, serviceWorkers: installee ? 'allow' : 'block' });
     const page = await contexte.newPage();
     page.setDefaultTimeout(8000);
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('console', (m) => /Content Security Policy/.test(m.text()) && erreurs.push(m.text()));
-    await page.route('**/config.json', (r) => (config ? r.fulfill({ json: config }) : r.fulfill({ status: 404, body: '' })));
+    if (!installee) await page.route('**/config.json', (r) => (config ? r.fulfill({ json: config }) : r.fulfill({ status: 404, body: '' })));
     await page.route(`${URL_SUPABASE}/**`, supabase.repondre);
     await page.goto(adresse + chemin);
-    return { page, erreurs, fermer: () => contexte.close() };
+    return { page, contexte, erreurs, fermer: () => contexte.close() };
   }
 
   return {
-    supabase, base: supabase.base, adresse, ouvrir,
+    supabase, base: supabase.base, adresse, ouvrir, site,
     async connecter(page, utilisateur, motDePasse = MOT_DE_PASSE) {
       await page.getByLabel('Adresse e-mail').fill(typeof utilisateur === 'string' ? utilisateur : await supabase.email(utilisateur));
       await page.getByLabel('Mot de passe').fill(motDePasse);

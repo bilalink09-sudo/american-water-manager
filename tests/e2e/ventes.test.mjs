@@ -79,16 +79,14 @@ describe('ventes et crédits', { concurrency: false }, () => {
     await fermer();
   });
 
-  test('réponse perdue puis nouvel essai : une seule vente', async () => {
+  test('réponse perdue : la vente est retrouvée avec son numéro officiel, une seule fois', async () => {
     const { page, fermer } = await entrer(vendeur, 'ventes', 'Ventes');
     await saisir(page, 1, 0);
     await cliquer(page, 'Vérifier la vente');
     const d = await dialogue(page, 'Confirmer la vente');
     essai.supabase.etat.perdreReponse = true;
     await cliquer(d, 'Encaisser et enregistrer');
-    await d.getByText('ne sera pas comptée deux fois').waitFor();
-    await cliquer(d, 'Encaisser et enregistrer');
-    await recu(page);
+    assert.match((await recu(page)).contenu, /Reçu de vente\s+V-\d{4}-000002/);
     assert.equal(await base.stock(), 561);
     const [{ n }] = await base.sql('select count(*)::int n from public.sales');
     assert.equal(n, 2);

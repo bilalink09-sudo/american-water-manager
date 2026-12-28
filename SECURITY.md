@@ -41,6 +41,8 @@ SA = super administrateur, A = administrateur, V = vendeur.
 | Annuler une opération, transférer des fonds, change, valider une clôture, contrôler la caisse principale | ✓ | ✓ | — |
 | Créer ou modifier des comptes | tous | vendeurs | — |
 | Consulter les rapports | ✓ | ✓ | — |
+| Envoyer ses ventes hors connexion | ✓ | ✓ | ✓ |
+| Enregistrer ou écarter une vente refusée | ✓ | ✓ | — |
 | Modifier les coordonnées du dépôt ; corriger la caisse principale ; rouvrir une caisse, modifier les permissions, lire l'audit | ✓ | — | — |
 
 ### Comment la base les applique
@@ -63,3 +65,10 @@ SA = super administrateur, A = administrateur, V = vendeur.
 ## Signaler une faille
 
 Prévenir directement le propriétaire du projet, sans ouvrir de ticket public.
+
+## Hors connexion
+
+- L'appareil ne valide rien : prix, stock, caisse et droits sont recontrôlés à l'envoi. Un compte désactivé ne peut plus rien envoyer.
+- L'heure d'une vente différée est déclarée par l'appareil. Elle doit tomber dans une caisse ouverte ce jour-là ; la vente est marquée « hors connexion » dans l'historique et l'audit.
+- Un appareil déjà connecté montre ses dernières données sans réseau, même si le compte vient d'être désactivé. Protéger les téléphones par un code.
+- Le Service Worker n'intercepte jamais les échanges avec Supabase.

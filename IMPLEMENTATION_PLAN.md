@@ -14,7 +14,7 @@ Chaque phase se termine par des tests exécutés, la mise à jour des documents 
 | 5. Ventes et crédits | Ventes, clients, créances, remboursements, reçus | Q10 | **Réalisée et testée**, y compris sur Supabase ; restent les coordonnées du dépôt et l'essai sur une vraie imprimante |
 | 6. Caisse | Sessions, dépenses, change, clôtures, écarts | Phase 5 | **Réalisée et testée**, y compris sur Supabase |
 | 7. Administration | Utilisateurs, rapports, audit | Phase 6 | **Réalisée et testée**, y compris sur Supabase |
-| 8. Hors connexion | Service Worker, file d'attente, conflits | Q7 | À faire |
+| 8. Hors connexion | Service Worker, file d'attente, conflits | Q7 | **Réalisée et testée**, y compris sur Supabase |
 | 9. Tests complets | Scénarios ci-dessous, sécurité, restauration | Phase 8 | À faire |
 | 10. Production | Déploiement, données d'ouverture, guides, formation | Accord explicite | À faire |
 

@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node scripts/serveur.mjs",
     "lint": "eslint .",
+    "version-app": "node scripts/version-app.mjs",
     "secrets": "node scripts/verifier-secrets.mjs",
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "node --test \"tests/e2e/*.test.mjs\"",

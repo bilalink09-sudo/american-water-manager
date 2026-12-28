@@ -79,3 +79,6 @@ export function lireQuantite(saisie) {
 
 /** Champ date-heure du formulaire, saisi à l'heure de Kinshasa (UTC+1 toute l'année). */
 export const lireDateHeure = (saisie) => (saisie ? `${saisie}:00+01:00` : null);
+
+/** Repère court d'une vente sans numéro officiel, identique sur le reçu provisoire et chez le responsable. */
+export const repere = (cle) => cle.slice(0, 8).toUpperCase();

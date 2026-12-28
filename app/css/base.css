@@ -60,6 +60,12 @@ nav a[aria-current] { background: var(--marque-clair); color: var(--marque); fon
 .connexion h1 { margin-bottom: 1.25rem; color: var(--marque); }
 .chargement { padding: 1rem; color: var(--discret); }
 
+/* État de la connexion et des ventes en attente */
+.synchro { padding: 0.5rem 1rem; border-bottom: 1px solid var(--bordure); background: var(--marque-clair); color: var(--marque); font-size: 0.9375rem; }
+.synchro.coupe { background: #4a3410; color: #fff; }
+.synchro.coupe a { color: inherit; }
+.nouvelle-version { position: fixed; right: 1rem; bottom: 1rem; left: 1rem; z-index: 1; max-width: 28rem; margin: 0 auto; box-shadow: 0 2px 12px rgb(10 30 45 / 35%); }
+
 /* Composants */
 .carte { margin-bottom: 1rem; padding: 1rem; background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon); }
 .carte > :last-child { margin-bottom: 0; }

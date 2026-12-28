@@ -1,5 +1,20 @@
 # Rapport de tests
 
+## Phase 8 — 28 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur, Chromium 159 | 57 réussis sur 57 |
+| Tests SQL | 60 réussis sur 60 |
+| Tests unitaires | 29 réussis sur 29 |
+| Essai sur le vrai projet Supabase de test, avec coupure | 2 réussis sur 2 |
+
+Vérifié : démarrage sans réseau, vente provisoire conservée après rechargement, envoi automatique, réponse perdue sans doublon, jeton expiré pendant la coupure, deux appareils vendant les mêmes bouteilles, prix changé, refus enregistré ou écarté, comptage bloqué, clôture bloquée, appareil partagé, mise à jour de l'application, affichage à 320 px.
+
+Défauts trouvés et corrigés : file d'envoi bloquée après un démarrage sans réseau ; vente enregistrée par un responsable non reconnue par l'appareil.
+
+Non vérifié : iPhone et Safari, Firefox, téléphones réels, installation depuis l'adresse publique.
+
 ## Phase 7 — 28 décembre 2026
 
 | Contrôle | Résultat |

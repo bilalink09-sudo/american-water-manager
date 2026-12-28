@@ -2,15 +2,23 @@ import { chargerConfig, ErreurConfiguration } from './core/config.js';
 import { journaliserErreur } from './core/journal.js';
 import { pagesAutorisees, trouverPage } from './core/navigation.js';
 import { creerSession } from './core/session.js';
-import { appeler, creerClient, creerOperation, ErreurApi, gererComptes, lire } from './core/supabase.js';
+import { appeler, cleSession, creerClient, creerOperation, donneesGardees, ErreurApi, gererComptes, lire } from './core/supabase.js';
 import { pageConnexion, pageNouveauMotDePasse } from './modules/connexion.js';
-import { chargement, message } from './ui/composants.js';
+import { creerFile } from './offline/file.js';
+import { installerApplication } from './offline/installation.js';
+import { reseau } from './offline/reseau.js';
+import { choisirBase } from './offline/stockage.js';
+import { formaterDate } from './core/formats.js';
+import { bouton, chargement, confirmer, message } from './ui/composants.js';
 import { h } from './ui/dom.js';
 
 const racine = document.querySelector('#application');
-let config, client, session;
+let config, client, session, file;
 let contenu = null; // zone de page, présente seulement une fois connecté
 let avis = null; // confirmation à montrer au prochain affichage de la page
+let pageAncienne = false; // la page montre des données gardées sur l'appareil
+let copie = { minuterie: null, date: 0 };
+const etatSynchro = h('div', { class: 'synchro', role: 'status' });
 let affichage = 0; // numéro du dernier affichage demandé, pour ignorer les réponses tardives
 
 const bandeauTest = () => config?.environnement === 'test'
@@ -30,12 +38,61 @@ function ecranConnexion(texte) {
   affichage += 1;
   racine.replaceChildren(...[bandeauTest(), pageConnexion({ session, avis: texte, surSucces: ecranPrincipal })].filter(Boolean));
   racine.querySelector('input').focus();
+  rappelerVentes();
+}
+
+/** Un appareil partagé peut contenir les ventes d'une autre personne : seule celle-ci peut les envoyer. */
+async function rappelerVentes() {
+  const personnes = await file?.parPersonne().catch(() => []) ?? [];
+  if (personnes.length === 0 || contenu) return;
+  racine.querySelector('.connexion')?.prepend(message('alerte', 'Ventes en attente sur cet appareil : ',
+    personnes.map(([nom, n]) => `${nom} (${n})`).join(', '), '. Elles partiront quand cette personne se reconnectera ici. N’effacez pas les données du navigateur.'));
+}
+
+async function montrerSynchro() {
+  const { attente, refusees, envoi } = await file.resumer().catch(() => ({ attente: 0, refusees: 0 }));
+  const ventes = (n) => `${n} vente${n > 1 ? 's' : ''}`;
+  const detail = [attente > 0 && (envoi ? `Envoi de ${ventes(attente)}…` : `${ventes(attente)} en attente d’envoi.`),
+    refusees > 0 && `${ventes(refusees)} refusée${refusees > 1 ? 's' : ''} à résoudre.`].filter(Boolean).join(' ');
+  const parties = [];
+  if (reseau.horsLigne) {
+    parties.push(h('strong', {}, 'Hors connexion.'), ` ${donneesGardees.date ? `Données du ${formaterDate(donneesGardees.date)}. ` : ''}`);
+    if (!detail) parties.push('Vente au comptant seulement.');
+  } else if (pageAncienne) parties.push('Connexion rétablie. ', bouton('Actualiser la page', () => afficherPage(), 'petit'), ' ');
+  if (detail) parties.push(detail, ' ', h('a', { href: '#/ventes' }, 'Voir'));
+  etatSynchro.hidden = parties.length === 0;
+  etatSynchro.classList.toggle('coupe', reseau.horsLigne);
+  etatSynchro.replaceChildren(...parties);
+}
+
+/** Copie d'avance ce qu'il faut pour vendre sans réseau : au plus une fois par minute, et après chaque opération. */
+function preparerCopie(immediat) {
+  if (!immediat && Date.now() - copie.date < 60_000) return;
+  clearTimeout(copie.minuterie);
+  copie.minuterie = setTimeout(async () => {
+    if (!contenu || reseau.horsLigne) return;
+    copie.date = Date.now();
+    await import('./modules/ventes.js').then((m) => m.preparerHorsConnexion(outils)).catch(() => {});
+  }, 800);
+}
+
+async function deconnecter() {
+  const { attente, refusees } = await file.resumer().catch(() => ({ attente: 0, refusees: 0 }));
+  if (attente + refusees === 0) return session.quitter();
+  return confirmer({
+    titre: 'Se déconnecter ?',
+    contenu: h('p', {}, `${attente + refusees} vente(s) de cet appareil ne sont pas encore enregistrées. Elles y resteront et partiront quand vous vous reconnecterez ici.`),
+    bouton: 'Me déconnecter',
+    envoyer: () => session.quitter(),
+  });
 }
 
 /** Outils transmis à chaque page. */
 const outils = {
   get session() { return session; },
   get client() { return client; },
+  get file() { return file; },
+  reseau,
   appeler: (fonction, args) => appeler(client, fonction, args),
   lire,
   operation: (fonction) => creerOperation(client, fonction),
@@ -75,10 +132,12 @@ function ecranPrincipal() {
       ouvrir,
       h('strong', { class: 'marque' }, 'American Water Manager'),
       h('span', { class: 'utilisateur' }, nom, h('small', {}, libelle)),
-      h('button', { type: 'button', class: 'bouton', onclick: () => session.quitter() }, 'Déconnexion')),
+      h('button', { type: 'button', class: 'bouton', onclick: deconnecter }, 'Déconnexion')),
+    etatSynchro,
     h('div', { class: 'corps' }, menu, contenu),
   ].filter(Boolean));
   afficherPage();
+  file.synchroniser();
 }
 
 /** Compte désactivé, réinitialisé ou de rôle modifié depuis la connexion : affiche l'écran adapté. */
@@ -106,6 +165,8 @@ async function afficherPage() {
     return;
   }
   zone.replaceChildren(chargement());
+  donneesGardees.recommencer();
+  const operationFaite = Boolean(avis);
   // Relit le compte à chaque page : avec la RLS, un compte bloqué obtiendrait
   // des listes vides et trompeuses plutôt qu'une erreur.
   const ancien = session.compte.role;
@@ -115,10 +176,14 @@ async function afficherPage() {
     if (numero !== affichage || compteChange(await verification, ancien)) return;
     zone.replaceChildren(...[avis && message('succes', avis), vue].filter(Boolean));
     avis = null;
+    pageAncienne = donneesGardees.date !== null;
+    montrerSynchro();
+    if (!pageAncienne) preparerCopie(operationFaite);
     zone.focus({ preventScroll: true });
     scrollTo(0, 0);
   } catch (erreur) {
     if (numero !== affichage) return;
+    montrerSynchro();
     if (compteChange(await verification, ancien)) return;
     if (erreur.code === 'session_expiree') {
       await session.quitter();
@@ -133,8 +198,14 @@ async function afficherPage() {
 
 try {
   config = await chargerConfig();
+  choisirBase(config.supabaseUrl);
+  reseau.demarrer(config.supabaseUrl);
   client = creerClient(config);
-  session = creerSession(client);
+  session = creerSession(client, cleSession(config));
+  file = creerFile({ appeler: outils.appeler, utilisateur: () => session.compte?.id ?? null });
+  file.surChangement(() => { if (contenu) montrerSynchro(); });
+  reseau.surChangement(() => { if (contenu) montrerSynchro(); });
+  await file.demarrer();
   session.surFermeture((motif) => { if (contenu) ecranConnexion(motif); });
   addEventListener('hashchange', afficherPage);
   if (await session.charger()) ecranPrincipal();
@@ -146,3 +217,4 @@ try {
     ecranErreur(erreur);
   }
 }
+installerApplication();

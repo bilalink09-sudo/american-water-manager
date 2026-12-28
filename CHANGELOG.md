@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+### 2026-12-28 — Phase 8
+- Application installable, qui démarre et se consulte sans réseau.
+- Ventes au comptant hors connexion : reçu provisoire, envoi automatique, état toujours visible.
+- Ventes refusées : conservées par le serveur, enregistrées ou écartées par un responsable.
+- Mise à jour de l'application proposée, appliquée à la demande.
+- Migration `ventes_hors_connexion` : table `refused_sales`, fonctions `synchroniser_vente` et `resoudre_vente_refusee`.
+
 ### 2026-12-28 — Phase 7
 - Rapports par période : ventes, évolution, produits, utilisateurs, encaissements, remboursements, crédits, dépenses, approvisionnements, stock, clôtures.
 - Journal d'audit consultable, avec filtres, détail et historique par personne (super administrateur).

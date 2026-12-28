@@ -12,14 +12,16 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png',
 };
 
-export function creerServeur() {
+/** Pour les tests : `etat.coupe` simule une panne du site, `etat.fichiers` remplace un fichier. */
+export function creerServeur(etat = {}) {
   return createServer(async (requete, reponse) => {
+    if (etat.coupe) { requete.socket.destroy(); return; }
     try {
       const chemin = decodeURIComponent(new URL(requete.url, 'http://local').pathname);
       if (!chemin.startsWith(BASE)) throw new Error('hors du site');
       const fichier = normalize(join(RACINE, chemin.slice(BASE.length) || 'index.html'));
       if (!fichier.startsWith(RACINE)) throw new Error('hors du site');
-      const contenu = await readFile(fichier);
+      const contenu = etat.fichiers?.[chemin.slice(BASE.length)] ?? await readFile(fichier);
       reponse.writeHead(200, { 'content-type': TYPES[extname(fichier)] ?? 'application/octet-stream' });
       reponse.end(contenu);
     } catch {

@@ -1,4 +1,6 @@
-import { appeler, ErreurApi } from './supabase.js';
+import { avecDelai, reseau } from '../offline/reseau.js';
+import { lectures } from '../offline/stockage.js';
+import { appeler, donneesGardees, ErreurApi } from './supabase.js';
 
 const REFUS_CONNEXION = {
   invalid_credentials: 'Adresse e-mail ou mot de passe incorrect.',
@@ -14,13 +16,33 @@ function traduireAuth(erreur) {
 }
 
 /** Session de l'utilisateur. Le rôle vient toujours de la base, jamais du jeton. */
-export function creerSession(client) {
+export function creerSession(client, cle) {
   let compte = null;
   let motif = null; // raison d'une fermeture décidée par l'application
+  let fermeture = () => {};
+
+  function identifiantLocal() {
+    try { return JSON.parse(localStorage.getItem(cle))?.user?.id ?? null; } catch { return null; }
+  }
+  function fermer() {
+    const raison = motif;
+    motif = null;
+    donneesGardees.definirProprietaire(null);
+    lectures.vider();
+    setTimeout(() => fermeture(raison), 0);
+  }
 
   async function charger() {
-    const { data } = await client.auth.getSession();
-    if (!data.session) return (compte = null);
+    // Hors connexion, un jeton expiré ne peut pas être renouvelé : la session locale suffit pour consulter.
+    // Toute écriture sera de nouveau contrôlée par le serveur.
+    if (!reseau.horsLigne) {
+      const { data, error } = await avecDelai(client.auth.getSession(), 8000).catch(() => ({ error: { name: 'AuthRetryableFetchError' } }));
+      if (error?.name === 'AuthRetryableFetchError') reseau.signalerCoupure();
+      else if (!data.session) return (compte = null);
+    }
+    const id = identifiantLocal();
+    if (!id) return (compte = null);
+    donneesGardees.definirProprietaire(id);
     const lu = await appeler(client, 'ma_session');
     if (!lu?.actif) {
       motif = lu ? 'Votre compte est désactivé. Adressez-vous à un responsable.'
@@ -35,7 +57,11 @@ export function creerSession(client) {
   // « local » : ferme la session de cet appareil, même sans réseau.
   async function quitter() {
     compte = null;
-    await client.auth.signOut({ scope: 'local' });
+    if (!reseau.horsLigne) await avecDelai(client.auth.signOut({ scope: 'local' }), 8000).catch(() => {});
+    if (identifiantLocal()) { // sans réseau, la bibliothèque peut garder une session expirée
+      localStorage.removeItem(cle);
+      fermer();
+    }
   }
 
   return {
@@ -71,12 +97,8 @@ export function creerSession(client) {
     },
     /** Prévient quand la session disparaît (expiration, autre onglet, compte désactivé), avec le motif connu. */
     surFermeture(action) {
-      client.auth.onAuthStateChange((evenement) => {
-        if (evenement !== 'SIGNED_OUT') return;
-        const raison = motif;
-        motif = null;
-        setTimeout(() => action(raison), 0);
-      });
+      fermeture = action;
+      client.auth.onAuthStateChange((evenement) => { if (evenement === 'SIGNED_OUT') fermer(); });
     },
   };
 }

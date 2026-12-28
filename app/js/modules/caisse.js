@@ -30,7 +30,15 @@ const lignesResume = (r) => recapitulatif([
 // ------------------------------------------------------------ comptage
 
 async function compter(outils, session, nom) {
-  const { client, lire, appeler } = outils;
+  const { client, lire, appeler, file } = outils;
+  // Compter maintenant ferait apparaître un faux écart, puis refuser ces ventes.
+  const retenues = session.user_id === outils.session.compte.id
+    ? (await file.miennes().catch(() => [])).filter((v) => ['attente', 'refusee'].includes(v.etat) && v.args.p_currency === session.currency).length : 0;
+  if (retenues > 0) {
+    const fenetre = ouvrirFenetre('Comptage impossible pour le moment', h('p', {}, `${retenues} vente${retenues > 1 ? 's' : ''} hors connexion de cet appareil ${retenues > 1 ? 'ne sont pas encore enregistrées' : 'n’est pas encore enregistrée'}. Envoyez-${retenues > 1 ? 'les' : 'la'} ou faites-${retenues > 1 ? 'les' : 'la'} résoudre dans la page Ventes, puis comptez.`));
+    fenetre.element.append(bouton('Fermer', () => fenetre.element.close(), 'large'));
+    return;
+  }
   let annonce = null;
   const fait = await confirmer({
     titre: `Compter ${nom}`,

@@ -2,7 +2,7 @@
 
 Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionnements, stock, ventes, crédits, remboursements, dépenses, caisses FC et USD, clôtures et rapports. Projet porté par **BM Tech Africa**.
 
-> **État : Phases 1 à 7 réalisées, base et comptes vérifiés sur un vrai projet Supabase de test.** Connexion, comptes, produits, prix, fournisseurs, approvisionnements, stock, ventes, clients, crédits, remboursements, reçus, clôtures de caisse, dépenses, change, rapports et journal d'audit fonctionnent. Le mode hors connexion arrive en Phase 8.
+> **État : Phases 1 à 8 réalisées, base et comptes vérifiés sur un vrai projet Supabase de test.** Connexion, comptes, produits, prix, fournisseurs, approvisionnements, stock, ventes, clients, crédits, remboursements, reçus, clôtures de caisse, dépenses, change, rapports et journal d'audit fonctionnent. L'application s'installe sur un téléphone et permet de vendre au comptant sans réseau.
 
 ## Documents
 
@@ -37,6 +37,16 @@ Renseigner dans `app/config.json` l'adresse et la clé `sb_publishable_…` du p
 ```bash
 npm run dev
 ```
+
+Après toute modification dans `app/`, mettre à jour la liste des fichiers disponibles hors connexion (un test échoue en cas d'oubli) :
+
+```bash
+npm run version-app
+```
+
+## Installer sur un appareil
+
+Une fois l'application en ligne : dans Chrome sur Android, menu **⋮** puis **Ajouter à l'écran d'accueil** ; dans Safari sur iPhone, **Partager** puis **Sur l'écran d'accueil**. Se connecter et ouvrir sa caisse avec du réseau au moins une fois par jour. Ne jamais effacer les données du navigateur tant que des ventes sont en attente.
 
 L'application s'ouvre sur http://127.0.0.1:8080/Gescom-rdc/, dans un sous-dossier comme sur GitHub Pages.
 

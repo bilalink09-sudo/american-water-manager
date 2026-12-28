@@ -1,6 +1,7 @@
 // Reçus : affichage dans l'application et impression (58 mm, 80 mm, A4).
-// Tout est relu depuis le serveur : un reçu ne montre que ce qui est enregistré.
-import { formaterDate, formaterJour, formaterMontant } from '../core/formats.js';
+// Un reçu est relu depuis le serveur : il ne montre que ce qui est enregistré.
+// Seule exception, le reçu provisoire d'une vente en attente, marqué comme tel.
+import { formaterDate, formaterJour, formaterMontant, repere } from '../core/formats.js';
 import { additionner, soustraire } from '../core/montants.js';
 import { bouton, champ, chargement, message, ouvrirFenetre } from '../ui/composants.js';
 import { h } from '../ui/dom.js';
@@ -103,24 +104,47 @@ function imprimer(recu, format) {
   print();
 }
 
+export const chargerDepot = ({ client, lire }) => lire(client.from('depot').select('name, address, phone, legal, footer')).then(([depot]) => depot);
+
 /** genre : « vente » ou « remboursement ». */
-export async function montrerRecu(outils, genre, id) {
+export const montrerRecu = (outils, genre, id) => presenter(async () => {
+  const recu = await (genre === 'vente' ? recuVente : recuRemboursement)(outils, await chargerDepot(outils), id);
+  if (!recu) throw new Error('Ce reçu ne vous est pas accessible.');
+  return recu;
+});
+
+/** Vente gardée sur l'appareil, sans numéro officiel. */
+export const montrerRecuProvisoire = (outils, vente) => presenter(async () => {
+  const { args, affichage, nom, cle } = vente;
+  const montant = (m) => formaterMontant(m, args.p_currency);
+  const depot = await chargerDepot(outils).catch(() => ({ name: 'American Water' })); // le reçu passe avant les coordonnées
+  return gabarit(depot, {
+    titre: 'REÇU PROVISOIRE', reference: `Repère ${repere(cle)}`,
+    corps: [
+      h('p', { class: 'annulation' }, 'EN ATTENTE', h('small', {}, 'Vente non encore validée par le serveur')),
+      lignes([['Date', formaterDate(args.p_sold_at)], ['Vendeur', nom], affichage.client && ['Client', affichage.client]]),
+      h('ul', {}, affichage.lignes.map((l) => h('li', {}, h('span', {}, l.nom),
+        h('div', {}, h('span', {}, `${accorder(l.quantite, l.mot)} × ${montant(l.unitaire)}`), h('span', {}, montant(l.montant)))))),
+      lignes([['Total', montant(args.p_expected_total), true], ['Payé', montant(args.p_expected_total)]]),
+    ],
+  });
+});
+
+async function presenter(preparer) {
   const zone = h('div', { class: 'apercu' }, chargement());
   const fenetre = ouvrirFenetre('Reçu', zone);
   const fermer = bouton('Fermer', () => fenetre.element.close(), 'large');
   fenetre.element.append(fermer);
   try {
-    const [depot] = await outils.lire(outils.client.from('depot').select('name, address, phone, legal, footer'));
-    const recu = await (genre === 'vente' ? recuVente : recuRemboursement)(outils, depot, id);
-    if (!recu) throw new Error('Ce reçu ne vous est pas accessible.');
+    const recu = await preparer();
     const choix = champ({ libelle: 'Papier', nom: 'papier', options: FORMATS, valeur: formatEnregistre() });
     const format = choix.querySelector('select');
-    const presenter = () => { zone.className = `apercu papier-${format.value}`; };
+    const ajuster = () => { zone.className = `apercu papier-${format.value}`; };
     format.addEventListener('change', () => {
-      presenter();
+      ajuster();
       try { localStorage.setItem(CLE, format.value); } catch { /* le choix ne sera pas retenu */ }
     });
-    presenter();
+    ajuster();
     zone.replaceChildren(recu);
     fermer.before(choix, bouton('Imprimer', () => imprimer(recu, format.value), 'principal'));
   } catch (erreur) {

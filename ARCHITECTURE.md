@@ -44,7 +44,13 @@ Supabase
 | Mettre une vente au comptant en attente, selon Q7 | Modifier prix, comptes ou permissions |
 | | Clôturer une caisse, y compris s'il reste des opérations en attente |
 
-États visibles : `en attente` → `envoi` → `validée` ou `à résoudre`. Tant que le serveur n'a pas confirmé, le reçu porte la mention « PROVISOIRE » et aucune référence officielle.
+États visibles : en attente → enregistrée, ou refusée (à résoudre) → enregistrée ou écartée. Tant que le serveur n'a pas confirmé, le reçu porte la mention « PROVISOIRE » et aucune référence officielle.
+
+- **Fichiers** : `sw.js` garde une version complète de l'application. Une nouvelle version est proposée et n'est appliquée qu'à la demande. `npm run version-app` écrit la liste et l'empreinte des fichiers.
+- **Lectures** (`offline/stockage.js`) : copie des dernières réponses utiles à la vente et à la consultation, trois jours au plus, effacée à la déconnexion. Jamais l'audit, les utilisateurs, les rapports, les coûts d'achat ni la liste des dépenses.
+- **File** (`offline/file.js`) : chaque vente garde sa clé d'idempotence, son heure corrigée selon le serveur et la personne qui l'a faite. Seule celle-ci peut l'envoyer. La file survit à la déconnexion.
+- **Envoi** : `synchroniser_vente` refait tous les contrôles. Un refus est conservé dans `refused_sales`, visible des responsables.
+- **Limite** : effacer les données du navigateur, ou perdre l'appareil avant l'envoi, perd les ventes en attente. Le reçu provisoire en est alors la seule trace.
 
 ## Structure du projet
 
