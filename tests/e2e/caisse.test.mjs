@@ -113,7 +113,9 @@ describe('caisse et dépenses', { concurrency: false }, () => {
     assert.match(await carte(page, 'Clôtures'), /14 000 FC\s+13 500 FC\s+-500 FC\s+10 000 FC/);
     assert.equal(await page.getByRole('button', { name: 'Rouvrir' }).count(), 0);
     await cliquer(page, 'Détail');
-    assert.match(await texte(await dialogue(page, 'Détail de la caisse')), /Versement à la clôture \(1\)\s+-10 000 FC[^]*Monnaie mal rendue/);
+    d = await dialogue(page, 'Détail de la caisse');
+    await d.getByText('Observation :').waitFor();
+    assert.match(await texte(d), /Versement à la clôture \(1\)\s+-10 000 FC[^]*Monnaie mal rendue/);
     assert.deepEqual(erreurs, []);
     await fermer();
   });
