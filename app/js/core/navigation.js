@@ -14,9 +14,9 @@ export const PAGES = [
   { chemin: 'produits', titre: 'Produits et prix', roles: RESPONSABLES, module: () => import('../modules/produits.js') },
   { chemin: 'caisse', titre: 'Caisse', roles: TOUS, detail: true, module: () => import('../modules/caisse.js') },
   { chemin: 'depenses', titre: 'Dépenses', roles: RESPONSABLES, module: () => import('../modules/depenses.js') },
-  { chemin: 'rapports', titre: 'Rapports', roles: RESPONSABLES, phase: 7 },
+  { chemin: 'rapports', titre: 'Rapports', roles: RESPONSABLES, module: () => import('../modules/rapports.js') },
   { chemin: 'utilisateurs', titre: 'Utilisateurs', roles: RESPONSABLES, module: () => import('../modules/utilisateurs.js') },
-  { chemin: 'audit', titre: 'Journal d’audit', roles: ['super_admin'], phase: 7 },
+  { chemin: 'audit', titre: 'Journal d’audit', roles: ['super_admin'], detail: true, module: () => import('../modules/audit.js') },
   { chemin: 'parametres', titre: 'Paramètres', roles: ['super_admin'], module: () => import('../modules/parametres.js') },
   { chemin: 'mon-compte', titre: 'Mon compte', roles: TOUS, module: () => import('../modules/mon-compte.js') },
 ];

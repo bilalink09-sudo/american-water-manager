@@ -73,12 +73,18 @@ Points que le cahier des charges ne tranchait pas.
 - L'écran de change ne concerne que les caisses principales. Un change ou un transfert erroné se corrige par l'opération inverse.
 - Les catégories de dépenses sont créées par les responsables ; aucune n'est fournie d'avance.
 
+**28/12/2026 — Q12, écart de la caisse principale : correction réservée au super administrateur**, avec motif obligatoire et trace au journal d'audit.
+
+### Choix de la Phase 7
+
+- La correction applique exactement l'écart du **dernier** contrôle, une seule fois ; les mouvements faits depuis sont conservés.
+- Chiffre d'affaires = valeur des ventes, payées ou non. Encaissements = argent reçu des clients. Créances = reste à payer à ce jour, quelle que soit la période.
+- Une opération annulée est retirée de sa date d'origine : le rapport d'une période passée peut donc changer après une annulation.
+- Aucun bénéfice n'est affiché, faute de coûts d'achat et de charges complets.
+- Au-delà de 63 jours, l'évolution est regroupée par mois.
+- Un administrateur consulte tous les rapports, car il a déjà accès aux opérations qui les composent ; le journal d'audit reste réservé au super administrateur.
+
 ## 5. Questions ouvertes
-
-**Q12 — Écart de la caisse principale.** Lorsqu'un contrôle révèle un écart, qui peut corriger le solde enregistré ? Aujourd'hui, personne : l'écart est seulement conservé.
-*Recommandation : une correction réservée au super administrateur, avec motif, inscrite au journal d'audit.*
-
-La recommandation n'est **pas** appliquée tant qu'elle n'est pas validée.
 
 ### Pour terminer la Phase 1
 

@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+### 2026-12-28 — Phase 7
+- Rapports par période : ventes, évolution, produits, utilisateurs, encaissements, remboursements, crédits, dépenses, approvisionnements, stock, clôtures.
+- Journal d'audit consultable, avec filtres, détail et historique par personne (super administrateur).
+- Changement de nom et de rôle ; autorisation des remboursements par les vendeurs dans les Paramètres.
+- Correction du solde de la caisse principale après un contrôle, réservée au super administrateur (Q12).
+- Migration `rapports_et_correction_de_caisse` : table `cash_corrections`, fonctions `rapport_activite` et `corriger_caisse_principale`.
+
 ### 2026-12-28 — Phase 6
 - Caisse : solde théorique détaillé, comptage, validation, renvoi, réouverture par le super administrateur, historique des clôtures.
 - Caisse principale : transferts, apports, retraits et contrôles ; journal des mouvements filtrable.

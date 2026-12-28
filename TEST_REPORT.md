@@ -1,5 +1,16 @@
 # Rapport de tests
 
+## Phase 7 — 28 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur, Chromium 159 | 49 réussis sur 49 |
+| Tests SQL | 53 réussis sur 53 |
+| Tests unitaires | 25 réussis sur 25 |
+| Essai sur le vrai projet Supabase de test | 2 réussis sur 2 |
+
+Vérifié : chiffre d'affaires, encaissements et créances distincts sur un même jeu d'opérations (comptant, crédit, remboursement, USD, annulation) ; limite de journée à minuit à Kinshasa ; stock du rapport égal au stock réel ; rapports et audit refusés selon le rôle ; permission accordée, utilisée puis retirée ; changement de rôle immédiat ; correction de caisse unique, même avec trois envois simultanés.
+
 ## Phase 6 — 28 décembre 2026
 
 | Contrôle | Résultat |

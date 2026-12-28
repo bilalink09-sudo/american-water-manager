@@ -154,6 +154,14 @@ test('vraie connexion, compte créé, mot de passe provisoire, vente et réiniti
   const controle = { p_currency: 'CDF', p_expected_theoretical: apres.CDF.balance, p_counted: apres.CDF.balance };
   assert.equal((await reussir(rpc(admin, 'controler_caisse_principale', { ...controle, p_cle: uuid() }))).ecart, '0.00');
   await refuser(rpc(jeton, 'controler_caisse_principale', { ...controle, p_cle: uuid() }), 'acces_refuse');
+  // Rapport à l'écran ; audit et correction fermés à un administrateur.
+  await page.getByRole('link', { name: 'Rapports' }).click();
+  await titre(page, 'Rapports');
+  await page.locator('tr').filter({ hasText: vendeur.nom }).getByText('15\u00a0000\u00a0FC').waitFor();
+  const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kinshasa' }).format(new Date());
+  await refuser(rpc(jeton, 'rapport_activite', { p_du: jour, p_au: jour }), 'acces_refuse');
+  await refuser(rpc(admin, 'corriger_caisse_principale', { p_cle: uuid(), p_control_id: uuid(), p_reason: 'essai' }), 'acces_refuse');
+  assert.deepEqual(await reussir(api('/rest/v1/audit_logs?select=id&limit=1', { jeton: admin })), []);
   await page.getByRole('link', { name: 'Utilisateurs' }).click();
   await titre(page, 'Utilisateurs');
 

@@ -16,6 +16,7 @@
 | `…150000_produits_et_inventaire` | Fiche produit, inventaire physique |
 | `20261228120000_clients_et_recus` | Coordonnées des reçus, liste des clients et de leurs dettes |
 | `20261228180000_controles_et_resumes_de_caisse` | Contrôles de la caisse principale, résumés de session et de dépenses |
+| `20261228220000_rapports_et_correction_de_caisse` | Rapport d'activité, correction de la caisse principale |
 
 Le projet de test a reçu ces migrations par le connecteur Supabase : mêmes noms et même contenu (empreintes comparées), mais numéros de version différents. Avant d'utiliser `supabase db push` sur ce projet, aligner son historique avec `supabase migration repair`.
 
@@ -58,6 +59,7 @@ cash_accounts ─┬─ cash_sessions ── cash_closings
 | `cash_closings` | Clôtures | Écart calculé ; note obligatoire si écart | Idem |
 | `cash_movements` | Journal de caisse | Ajout seul ; positif = entrée | Idem |
 | `cash_controls` | Comptages de la caisse principale | Ajout seul ; écart calculé, note obligatoire si écart ; ne modifie pas le solde | Resp. |
+| `cash_corrections` | Corrections après contrôle | Ajout seul ; une par contrôle, seulement sur le dernier | Resp. |
 | `expense_categories`, `expenses` | Dépenses | | Resp. |
 | `currency_exchanges` | Change | Devises différentes ; taux en CDF pour 1 USD | Resp. |
 | `depot` | Coordonnées imprimées sur les reçus | Une seule ligne ; champs vides tant que non communiqués | Tous |
@@ -76,10 +78,11 @@ Les opérations financières et de stock prennent en premier `p_cle`, un UUID cr
 |---|---|
 | Ventes | `enregistrer_vente`, `enregistrer_remboursement`, `annuler_vente`, `annuler_remboursement` |
 | Stock | `enregistrer_approvisionnement`, `annuler_approvisionnement`, `ajuster_stock`, `inventorier_stock` |
-| Caisse | `ouvrir_caisse`, `compter_caisse`, `renvoyer_comptage`, `valider_cloture`, `rouvrir_caisse`, `transferer_fonds`, `mouvement_externe`, `enregistrer_change`, `controler_caisse_principale`, `resumer_session` |
+| Caisse | `ouvrir_caisse`, `compter_caisse`, `renvoyer_comptage`, `valider_cloture`, `rouvrir_caisse`, `transferer_fonds`, `mouvement_externe`, `enregistrer_change`, `controler_caisse_principale`, `corriger_caisse_principale`, `resumer_session` |
 | Dépenses | `enregistrer_depense`, `annuler_depense`, `enregistrer_categorie_depense`, `resumer_depenses` |
 | Fiches et prix | `enregistrer_client`, `lister_clients` (recherche et dettes, filtrée par la RLS), `enregistrer_depot`, `enregistrer_fournisseur`, `enregistrer_produit`, `definir_prix` |
 | Session et accueil | `ma_session`, `signaler_connexion`, `tableau_de_bord` (filtré par la RLS de l'appelant) |
+| Rapports | `rapport_activite` (période de Kinshasa, bornes comprises) |
 | Administration | `verifier_creation_compte`, `creer_profil`, `modifier_compte`, `commencer_reinitialisation`, `terminer_reinitialisation`, `confirmer_mot_de_passe`, `definir_permission`, `controler_coherence` |
 
 Un refus métier renvoie un message en français (`message`) et un code stable (`details`), par exemple `stock_insuffisant`. Un défaut de droits renvoie le code SQL `42501`.

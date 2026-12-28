@@ -1,6 +1,6 @@
 # Plan d'implémentation
 
-La création, la désactivation et la réinitialisation des comptes, prévues en Phase 7, ont été avancées en Phase 3 avec la règle Q9. La Phase 7 ajoutera le changement de rôle et les permissions.
+La création, la désactivation et la réinitialisation des comptes, prévues en Phase 7, ont été avancées en Phase 3 avec la règle Q9. La Phase 7 a ajouté le changement de rôle et les permissions.
 
 Chaque phase se termine par des tests exécutés, la mise à jour des documents et une validation du propriétaire.
 
@@ -12,8 +12,8 @@ Chaque phase se termine par des tests exécutés, la mise à jour des documents 
 | 3. Authentification et interface | Connexion, navigation par rôle, composants, tableau de bord initial | Q9 | **Réalisée et testée**, y compris sur Supabase ; restent les réglages de connexion du projet |
 | 4. Produits et stock | Prix, fournisseurs, approvisionnements, mouvements | Phase 3 | **Réalisée et testée** ; base installée sur Supabase |
 | 5. Ventes et crédits | Ventes, clients, créances, remboursements, reçus | Q10 | **Réalisée et testée**, y compris sur Supabase ; restent les coordonnées du dépôt et l'essai sur une vraie imprimante |
-| 6. Caisse | Sessions, dépenses, change, clôtures, écarts | Phase 5 | **Réalisée et testée**, y compris sur Supabase ; Q12 à trancher |
-| 7. Administration | Utilisateurs, rapports, audit | Phase 6 | À faire |
+| 6. Caisse | Sessions, dépenses, change, clôtures, écarts | Phase 5 | **Réalisée et testée**, y compris sur Supabase |
+| 7. Administration | Utilisateurs, rapports, audit | Phase 6 | **Réalisée et testée**, y compris sur Supabase |
 | 8. Hors connexion | Service Worker, file d'attente, conflits | Q7 | À faire |
 | 9. Tests complets | Scénarios ci-dessous, sécurité, restauration | Phase 8 | À faire |
 | 10. Production | Déploiement, données d'ouverture, guides, formation | Accord explicite | À faire |

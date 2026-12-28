@@ -8,7 +8,7 @@ const TYPES = {
   sale: 'Vente', sale_cancel: 'Annulation de vente', repayment: 'Remboursement reçu', repayment_cancel: 'Annulation de remboursement',
   expense: 'Dépense', expense_cancel: 'Annulation de dépense', purchase: 'Achat', purchase_cancel: 'Annulation d’achat',
   transfer: 'Transfert', exchange: 'Change', deposit: 'Apport', withdrawal: 'Retrait',
-  closing_gap: 'Écart de clôture', closing_transfer: 'Versement à la clôture', reopening: 'Réouverture',
+  closing_gap: 'Écart de clôture', closing_transfer: 'Versement à la clôture', reopening: 'Réouverture', correction: 'Correction après contrôle',
 };
 const estResponsable = ({ session }) => session.compte.role !== 'seller';
 const signe = (montant, devise) => `${montant.startsWith('-') || !/[1-9]/.test(montant) ? '' : '+'}${formaterMontant(montant, devise)}`;
@@ -149,7 +149,7 @@ function cartePrincipale(outils, caisse, caisses, operations) {
     let resultat;
     const fait = await confirmer({
       titre: `Contrôler la caisse principale ${nomDevise(devise)}`,
-      contenu: h('p', {}, 'Solde théorique : ', h('strong', {}, formaterMontant(balance, devise)), '. L’écart éventuel est enregistré ; il ne modifie pas le solde.'),
+      contenu: h('p', {}, 'Solde théorique : ', h('strong', {}, formaterMontant(balance, devise)), '. L’écart éventuel est enregistré ; seul le super administrateur peut ensuite corriger le solde.'),
       champs: [champ({ libelle: 'Montant compté', nom: 'montant', inputmode: 'decimal' }), champ({ libelle: 'Observation', nom: 'note', facultatif: true, aide: 'Obligatoire en cas d’écart.' })],
       bouton: 'Enregistrer le contrôle',
       envoyer: async (v) => {
@@ -334,17 +334,38 @@ async function pageChange(outils) {
       })), historique);
 }
 
-const pageControles = ({ client, lire }) => zoneFiltree(champsPeriode(), (v) => listePaginee({
-  titre: 'Contrôles de la caisse principale', vide: 'Aucun contrôle enregistré.',
-  charger: (debut, nombre) => lire(filtrer(client.from('cash_controls').select('id, currency, theoretical_amount::text, counted_amount::text, gap::text, notes, created_at, profiles(full_name)'), v)
-    .order('created_at', { ascending: false }).order('id').range(debut, debut + nombre - 1)),
-  colonnes: [
-    { titre: 'Date', valeur: (c) => formaterDate(c.created_at) }, { titre: 'Par', valeur: (c) => c.profiles.full_name },
-    { titre: 'Théorique', nombre: true, valeur: (c) => formaterMontant(c.theoretical_amount, c.currency) },
-    { titre: 'Compté', nombre: true, valeur: (c) => formaterMontant(c.counted_amount, c.currency) },
-    { titre: 'Écart', valeur: (c) => etiquetteEcart(c.gap, c.currency) }, { titre: 'Observation', valeur: (c) => c.notes ?? '—' },
-  ],
-}));
+async function corriger(outils, c, operation) {
+  let resultat;
+  const fait = await confirmer({
+    titre: 'Corriger le solde de la caisse principale ?',
+    contenu: h('p', {}, 'Le solde sera modifié de ', h('strong', {}, signe(c.gap, c.currency)), ', l’écart constaté le ', formaterDate(c.created_at), '. La correction est définitive et inscrite au journal d’audit.'),
+    champs: [champ({ libelle: 'Motif', nom: 'motif', minlength: 3 })],
+    bouton: 'Corriger le solde',
+    envoyer: async (v) => { resultat = await operation({ p_control_id: c.id, p_reason: v.motif }); },
+  });
+  if (fait) await outils.recharger(`Solde corrigé : ${formaterMontant(resultat.solde, resultat.devise)}.`);
+}
+
+async function pageControles(outils) {
+  const { client, lire, session } = outils;
+  const operation = outils.operation('corriger_caisse_principale');
+  // Seul le dernier contrôle de chaque devise peut être corrigé.
+  const derniers = (await Promise.all(DEVISES.map(([d]) => lire(client.from('cash_controls').select('id').eq('currency', d).order('created_at', { ascending: false }).limit(1))))).flat().map((c) => c.id);
+  const corrigeable = (c) => session.compte.role === 'super_admin' && derniers.includes(c.id) && /[1-9]/.test(c.gap);
+  return zoneFiltree(champsPeriode(), (v) => listePaginee({
+    titre: 'Contrôles de la caisse principale', vide: 'Aucun contrôle enregistré.',
+    charger: (debut, nombre) => lire(filtrer(client.from('cash_controls').select('id, currency, theoretical_amount::text, counted_amount::text, gap::text, notes, created_at, profiles(full_name), cash_corrections(reason, profiles(full_name))'), v)
+      .order('created_at', { ascending: false }).order('id').range(debut, debut + nombre - 1)),
+    colonnes: [
+      { titre: 'Date', valeur: (c) => formaterDate(c.created_at) }, { titre: 'Par', valeur: (c) => c.profiles.full_name },
+      { titre: 'Théorique', nombre: true, valeur: (c) => formaterMontant(c.theoretical_amount, c.currency) },
+      { titre: 'Compté', nombre: true, valeur: (c) => formaterMontant(c.counted_amount, c.currency) },
+      { titre: 'Écart', valeur: (c) => etiquetteEcart(c.gap, c.currency) }, { titre: 'Observation', valeur: (c) => c.notes ?? '—' },
+      { titre: 'Correction', valeur: (c) => (c.cash_corrections ? h('span', {}, etiquette('succes', 'Corrigé'), ' ', h('small', {}, `${c.cash_corrections.reason} (${c.cash_corrections.profiles.full_name})`))
+        : corrigeable(c) ? bouton('Corriger le solde', () => corriger(outils, c, operation), 'petit') : '—') },
+    ],
+  }));
+}
 
 export async function afficher(outils, detail) {
   const pages = { mouvements: ['Mouvements de caisse', pageMouvements], clotures: ['Clôtures de caisse', pageClotures],

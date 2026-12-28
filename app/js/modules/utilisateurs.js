@@ -33,6 +33,22 @@ async function creer(outils) {
   await outils.recharger('Compte créé.');
 }
 
+async function modifier(outils, u) {
+  const choixRole = outils.session.compte.role === 'super_admin' && u.id !== outils.session.compte.id;
+  const fait = await confirmer({
+    titre: `Modifier ${u.full_name}`,
+    contenu: choixRole && h('p', {}, 'Un changement de rôle s’applique immédiatement. Un administrateur voit toutes les ventes, les caisses et les coûts ; un super administrateur a tous les droits.'),
+    champs: [champ({ libelle: 'Nom complet', nom: 'nom', minlength: 2, valeur: u.full_name }),
+      choixRole && champ({ libelle: 'Rôle', nom: 'role', options: ['seller', 'admin', 'super_admin'].map((r) => [r, ROLES[r]]), valeur: u.role })],
+    bouton: 'Enregistrer',
+    envoyer: (v) => {
+      if (v.nom.trim().length < 2) throw new Error('Indiquez le nom complet.');
+      return outils.appeler('modifier_compte', { p_user_id: u.id, p_full_name: v.nom.trim(), p_role: v.role ?? u.role, p_active: u.active });
+    },
+  });
+  if (fait) await outils.recharger('Compte modifié.');
+}
+
 async function reinitialiser(outils, u) {
   let motDePasse;
   const fait = await confirmer({
@@ -69,9 +85,11 @@ export async function afficher(outils) {
         { titre: 'Rôle', valeur: (u) => ROLES[u.role] },
         { titre: 'État', valeur: (u) => (!u.active ? etiquette('neutre', 'Désactivé')
           : u.must_change_password ? etiquette('alerte', 'Mot de passe provisoire') : etiquette('succes', 'Actif')) },
-        { titre: 'Actions', valeur: (u) => (modifiable(u) ? h('div', { class: 'actions' },
-          u.active && bouton('Mot de passe', () => reinitialiser(outils, u), 'petit'),
-          bouton(u.active ? 'Désactiver' : 'Réactiver', () => basculer(outils, u), 'petit')) : '—') },
+        { titre: 'Actions', valeur: (u) => (modifiable(u) || u.id === moi.id ? h('div', { class: 'actions' },
+          (moi.role === 'super_admin' || u.role === 'seller') && bouton('Modifier', () => modifier(outils, u), 'petit'),
+          moi.role === 'super_admin' && h('a', { class: 'bouton petit', href: `#/audit/${u.id}` }, 'Historique'),
+          modifiable(u) && u.active && bouton('Mot de passe', () => reinitialiser(outils, u), 'petit'),
+          modifiable(u) && bouton(u.active ? 'Désactiver' : 'Réactiver', () => basculer(outils, u), 'petit')) : '—') },
       ],
     }));
 }
