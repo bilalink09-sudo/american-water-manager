@@ -14,7 +14,7 @@ Rien de ce document n'est encore fait. Les étapes marquées 🔒 demandent l'ac
 | 6 | Vendeurs et administrateurs : nom, adresse e-mail, rôle | |
 | 7 | Vente en USD | Non : prix en FC seulement (30/12/2026) |
 | 8 | Dettes déjà dues | Aucune (30/12/2026) |
-| 9 | Commerciaux de terrain : noms, téléphones, bonus déjà dus éventuels | |
+| 9 | Commerciaux de terrain : noms et téléphones. Aucun bonus ancien dû (30/12/2026) | |
 | 10 | Date et heure de démarrage | |
 
 Ne pas écrire les adresses e-mail ni les téléphones dans ce fichier : il est suivi par Git.

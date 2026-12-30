@@ -118,6 +118,8 @@ Points que le cahier des charges ne tranchait pas.
 
 Choix d'application, à confirmer à l'usage : un vendeur peut remettre un bonus, car le serveur interdit de dépasser ce qui est gagné et chaque remise est tracée ; seul un responsable désigne un commercial ou annule une remise. Les ventes faites avant la désignation ne comptent pas. Si une vente est annulée après la remise de son bonus, les bouteilles en trop se déduisent des bonus suivants. La remise exige une connexion.
 
+Aucun bonus n'est dû au démarrage (30/12/2026) : tous les compteurs partent de zéro.
+
 ## 5. Questions ouvertes
 
 ### Plus tard
