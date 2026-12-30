@@ -107,6 +107,8 @@ Points que le cahier des charges ne tranchait pas.
 
 **30/12/2026 — Lieu des sauvegardes : dépôt privé `american-water-sauvegardes`,** plus une copie hebdomadaire hors de GitHub. Il utilise sa propre copie des outils, pour qu'une modification du dépôt public n'atteigne pas le mot de passe de la base.
 
+**30/12/2026 — Vente en FC et en USD dès le démarrage.** Les prix en USD restent à fournir par le propriétaire. Tant qu'un prix manque, le serveur refuse la vente correspondante.
+
 ## 5. Questions ouvertes
 
 ### Plus tard
