@@ -99,15 +99,15 @@ Points que le cahier des charges ne tranchait pas.
 
 **30/12/2026 — Q13, dettes déjà dues au démarrage : aucune.** Pas de « dette d'ouverture » à développer.
 
-**30/12/2026 — Q11, GitHub : dépôt public et offre gratuite.** Le code, la documentation et l'historique seront lisibles par tous ; aucune donnée du dépôt commercial ne doit donc y entrer. Sans licence, le code reste protégé par le droit d'auteur, mais peut être lu et copié techniquement. Audit de tout l'historique le même jour : aucun secret ; l'adresse e-mail du propriétaire figure dans les métadonnées du premier commit, à traiter avant l'ouverture.
+**30/12/2026 — Q11, GitHub : dépôt public et offre gratuite.** Le code, la documentation et l'historique seront lisibles par tous ; aucune donnée du dépôt commercial ne doit donc y entrer. Sans licence, le code reste protégé par le droit d'auteur, mais peut être lu et copié techniquement. Audit de tout l'historique le même jour : aucun secret ; l'adresse e-mail du propriétaire figure dans les métadonnées du premier commit, d'où le nouveau dépôt ci-dessous.
+
+**30/12/2026 — Nouveau dépôt `american-water-manager`.** Il reprend tout l'historique sans cette adresse. L'ancien, `Gescom-rdc`, reste privé et sert d'archive : ne jamais le rendre public.
 
 ## 5. Questions ouvertes
 
 ### Pour terminer la Phase 1
 
 **Q2 — Supabase.** Projet de test `american-water-test` créé le 26/12/2026 avec l'accord du propriétaire (offre gratuite, Paris). Reste à décider : l'offre du projet de production.
-
-### Avant la première mise en ligne
 
 ### Plus tard
 

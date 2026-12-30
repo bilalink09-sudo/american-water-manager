@@ -48,7 +48,7 @@ Après toute modification dans `app/`, mettre à jour la liste des fichiers disp
 npm run version-app
 ```
 
-En local, l'application s'ouvre sur http://127.0.0.1:8080/Gescom-rdc/, dans un sous-dossier comme sur GitHub Pages.
+En local, l'application s'ouvre sur http://127.0.0.1:8080/american-water-manager/, dans un sous-dossier comme sur GitHub Pages.
 
 ## Installer sur un appareil
 

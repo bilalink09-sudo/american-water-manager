@@ -32,7 +32,7 @@ Ne pas écrire les adresses e-mail ni les téléphones dans ce fichier : il est 
 
 6. Créer le compte du propriétaire, puis exécuter `supabase/scripts/premier_super_admin.sql`.
 7. Mettre en place la sauvegarde et réussir un essai de restauration ([SAUVEGARDE.md](SAUVEGARDE.md)).
-8. 🔒 Traiter l'adresse e-mail du premier commit, rendre le dépôt public (*Settings → General → Change visibility*), choisir *Settings → Pages → Source : GitHub Actions*, créer les variables `SUPABASE_URL_PRODUCTION` et `SUPABASE_CLE_PUBLIQUE_PRODUCTION`, puis lancer le déploiement « production ».
+8. 🔒 Rendre public le dépôt `american-water-manager` (jamais l'ancien `Gescom-rdc`) (*Settings → General → Change visibility*), choisir *Settings → Pages → Source : GitHub Actions*, créer les variables `SUPABASE_URL_PRODUCTION` et `SUPABASE_CLE_PUBLIQUE_PRODUCTION`, puis lancer le déploiement « production ».
 
 ## C. Essayer avant l'ouverture
 
