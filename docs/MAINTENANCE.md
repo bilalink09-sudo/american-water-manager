@@ -5,14 +5,12 @@
 | Fréquence | Contrôle |
 |---|---|
 | Chaque jour | Caisses de la veille validées, aucune vente refusée en attente |
-| Chaque semaine | GitHub → *Actions* → **Sauvegarde chiffrée** : dernière exécution réussie ; télécharger la sauvegarde et la copier hors de GitHub |
+| Chaque semaine | GitHub, dépôt privé `american-water-sauvegardes`, *Actions* → **Sauvegarde chiffrée** : dernière exécution réussie ; télécharger la sauvegarde et la copier hors de GitHub |
 | Chaque semaine | Page **Stock**, *Contrôle de cohérence*, **Lancer le contrôle** : aucune anomalie |
 | Chaque mois | Inventaire réel du stock ; comptes inutiles désactivés ; taille de la base dans Supabase |
 | Chaque trimestre | Essai de restauration dans un projet vide ([SAUVEGARDE.md](SAUVEGARDE.md)) |
 
 Repère de taille mesuré : environ 2 Kio par vente, soit 218 Mo pour 110 000 ventes.
-
-GitHub [suspend les tâches planifiées](https://docs.github.com/actions/managing-workflow-runs/disabling-and-enabling-a-workflow) d'un dépôt **public** après 60 jours sans activité : les réactiver dans *Actions*.
 
 ### Offre gratuite de Supabase
 

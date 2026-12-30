@@ -27,17 +27,11 @@ La sauvegarde peut se faire pendant les ventes : elle décrit un instant précis
 
 ### Automatiquement, chaque nuit
 
-Le fichier `.github/workflows/sauvegarde.yml` sauvegarde à 23 h 37, heure de Kinshasa, et garde chaque fichier chiffré 90 jours sur GitHub. Pour l'activer, dans *Settings → Secrets and variables → Actions* :
+Le dépôt **privé** `american-water-sauvegardes` contient la tâche, une copie de ces outils et les instructions d'activation. Il garde chaque fichier chiffré 30 jours. Après une modification testée de `scripts/sauvegarder.mjs`, `scripts/restaurer.mjs` ou `scripts/base/`, y recopier les fichiers.
 
-| Type | Nom | Valeur |
-|---|---|---|
-| Secret | `SAUVEGARDE_BASE_URL` | adresse de connexion à la base |
-| Variable | `SAUVEGARDE_CLE_PUBLIQUE` | clé publique `age1…` |
-| Variable | `SAUVEGARDE_ACTIVE` | `oui` |
+### Essai obligatoire avant l'ouverture
 
-Lancer ensuite une première fois à la main : *Actions → Sauvegarde chiffrée → Run workflow*. GitHub prévient par e-mail en cas d'échec. Copier régulièrement une sauvegarde **ailleurs** que sur GitHub.
-
-**Attention** : le dépôt sera public. Tout utilisateur connecté à GitHub pourra télécharger ces fichiers. Ils sont illisibles sans la clé privée, mais si elle était volée un jour, d'anciennes copies le deviendraient. Lieu de conservation à confirmer avant d'activer cette tâche.
+L'offre gratuite limite le nombre de projets actifs : créer le futur projet de production, y restaurer une sauvegarde du projet de test, vérifier « Restauration conforme », puis **supprimer ce projet et en recréer un vide**. Aucune donnée de test ne doit rester en production.
 
 ## Restaurer
 

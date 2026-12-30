@@ -105,6 +105,8 @@ Points que le cahier des charges ne tranchait pas.
 
 **30/12/2026 — Q2, Supabase en production : offre gratuite.** Décision prise après signalement du risque R2 : pause après une semaine de faible activité, aucune sauvegarde fournie. Conséquences : la sauvegarde chiffrée automatique, copiée hors de Supabase, et une restauration réussie deviennent **obligatoires avant la première donnée réelle**. Le projet de test `american-water-test` (Paris) existe depuis le 26/12/2026.
 
+**30/12/2026 — Lieu des sauvegardes : dépôt privé `american-water-sauvegardes`,** plus une copie hebdomadaire hors de GitHub. Il utilise sa propre copie des outils, pour qu'une modification du dépôt public n'atteigne pas le mot de passe de la base.
+
 ## 5. Questions ouvertes
 
 ### Plus tard
