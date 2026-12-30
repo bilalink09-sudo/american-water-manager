@@ -2,7 +2,7 @@
 
 Une sauvegarde contient toute la base : ventes, caisses, stock, audit, règles, droits et comptes de connexion (mots de passe sous forme d'empreintes). Elle est chiffrée ; sans la clé privée, elle est illisible.
 
-> **État** : outils prêts, restauration essayée sur une base neuve locale. À faire en Phase 10 : planification automatique, lieu de conservation, et un essai complet entre deux projets Supabase.
+> **État** : outils prêts, restauration essayée sur une base neuve locale. Sauvegarde automatique écrite, mais pas encore activée ni essayée. Reste aussi un essai complet entre deux projets Supabase.
 
 ## Préparer (une seule fois)
 
@@ -24,6 +24,20 @@ AWM_CLE_SAUVEGARDE=age1… node scripts/sauvegarder.mjs /chemin/des/sauvegardes
 ```
 
 La sauvegarde peut se faire pendant les ventes : elle décrit un instant précis. La commande signale aussi toute incohérence dans la base.
+
+### Automatiquement, chaque nuit
+
+Le fichier `.github/workflows/sauvegarde.yml` sauvegarde à 23 h 37, heure de Kinshasa, et garde chaque fichier chiffré 90 jours sur GitHub. Pour l'activer, dans *Settings → Secrets and variables → Actions* :
+
+| Type | Nom | Valeur |
+|---|---|---|
+| Secret | `SAUVEGARDE_BASE_URL` | adresse de connexion à la base |
+| Variable | `SAUVEGARDE_CLE_PUBLIQUE` | clé publique `age1…` |
+| Variable | `SAUVEGARDE_ACTIVE` | `oui` |
+
+Lancer ensuite une première fois à la main : *Actions → Sauvegarde chiffrée → Run workflow*. GitHub prévient par e-mail en cas d'échec. Copier régulièrement une sauvegarde **ailleurs** que sur GitHub.
+
+Si le dépôt est public, tout utilisateur connecté à GitHub peut télécharger ces fichiers. Ils restent chiffrés, mais c'est une raison de plus de préférer un dépôt privé.
 
 ## Restaurer
 

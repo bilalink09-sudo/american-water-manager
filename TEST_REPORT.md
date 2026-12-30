@@ -1,5 +1,13 @@
 # Rapport de tests
 
+## Préparation de la Phase 10 — 30 décembre 2026
+
+Tests navigateur 74 sur 74, SQL 64 sur 64, unitaires 31 sur 31 (en local).
+
+`scripts/verifier-projet.mjs` sur le projet Supabase de test : 4 contrôles réussis sur 5. **Échec : l'inscription publique est encore ouverte.** Un inconnu inscrit n'aurait accès à rien, faute de profil, mais ce réglage doit être fermé avant toute donnée réelle.
+
+Non exécutés : sauvegarde automatique sur GitHub, déploiement, essais sur appareils réels.
+
 ## Phase 9 — 28 décembre 2026
 
 | Contrôle | Résultat |

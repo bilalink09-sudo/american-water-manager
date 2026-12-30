@@ -15,6 +15,9 @@ Logiciel de gestion d'un dépôt de vente d'eau American Water : approvisionneme
 | [DATABASE.md](DATABASE.md) | Tables, fonctions et règles de la base |
 | [TEST_REPORT.md](TEST_REPORT.md) | Tests réellement exécutés |
 | [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md) | Sauvegarder et restaurer la base |
+| [docs/GUIDE_UTILISATEUR.md](docs/GUIDE_UTILISATEUR.md) | Guide du vendeur et du responsable |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | Contrôles réguliers, pannes, mises à jour |
+| [docs/MISE_EN_PRODUCTION.md](docs/MISE_EN_PRODUCTION.md) | Étapes, données d'ouverture, décisions attendues |
 | [DECISIONS.md](DECISIONS.md) | Règles confirmées, choix techniques, **questions ouvertes** |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des modifications |
 
@@ -45,11 +48,11 @@ Après toute modification dans `app/`, mettre à jour la liste des fichiers disp
 npm run version-app
 ```
 
+En local, l'application s'ouvre sur http://127.0.0.1:8080/Gescom-rdc/, dans un sous-dossier comme sur GitHub Pages.
+
 ## Installer sur un appareil
 
 Une fois l'application en ligne : dans Chrome sur Android, menu **⋮** puis **Ajouter à l'écran d'accueil** ; dans Safari sur iPhone, **Partager** puis **Sur l'écran d'accueil**. Se connecter et ouvrir sa caisse avec du réseau au moins une fois par jour. Ne jamais effacer les données du navigateur tant que des ventes sont en attente.
-
-L'application s'ouvre sur http://127.0.0.1:8080/Gescom-rdc/, dans un sous-dossier comme sur GitHub Pages.
 
 ## Contrôler
 
@@ -72,14 +75,7 @@ GitHub Actions lance les mêmes contrôles à chaque envoi.
 
 ## Déployer
 
-Pas encore activé. Une fois la Phase 1 fusionnée dans `main` :
-
-1. Rendre Pages disponible : passer à GitHub Pro, ou rendre le dépôt public (question Q11).
-2. *Settings → Pages → Source* : choisir **GitHub Actions**.
-3. *Settings → Secrets and variables → Actions → Variables* : créer `SUPABASE_URL_TEST` et `SUPABASE_CLE_PUBLIQUE_TEST` (plus tard, les mêmes avec `_PRODUCTION`).
-4. *Actions → Déploiement GitHub Pages → Run workflow*.
-
-Un dépôt n'a qu'un site Pages : publier la production remplace le site de test.
+Pas encore activé. Étapes et décisions attendues : [docs/MISE_EN_PRODUCTION.md](docs/MISE_EN_PRODUCTION.md). Un dépôt n'a qu'un site Pages : publier la production remplace le site de test.
 
 ## Règle de sécurité
 

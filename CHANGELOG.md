@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+### 2026-12-30 — Préparation de la Phase 10
+- Guides d'utilisation, de maintenance et de mise en production.
+- Sauvegarde automatique chaque nuit, inactive par défaut.
+- `scripts/verifier-projet.mjs` : contrôle des réglages d'un projet Supabase, sans rien écrire.
+
 ### 2026-12-28 — Phase 9
 - Sauvegarde chiffrée et restauration vérifiée (`scripts/sauvegarder.mjs`, `scripts/restaurer.mjs`).
 - Les 14 scénarios obligatoires rejoués à la suite depuis l'écran.
