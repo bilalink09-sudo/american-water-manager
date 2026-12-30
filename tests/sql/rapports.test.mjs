@@ -62,7 +62,7 @@ describe('rapports et correction de caisse', { concurrency: false }, () => {
     assert.deepEqual(r.depenses, [{ devise: 'CDF', categorie: 'Transport', nombre: 1, montant: '1500.00' }]);
     assert.deepEqual(r.approvisionnements.map((a) => [a.nombre, a.paquets, a.bouteilles]), [[2, 51, 612]]);
     assert.deepEqual([r.couts, r.sans_cout], [[{ devise: 'CDF', nombre: 1, montant: '150000.00' }], 1]);
-    assert.deepEqual(r.stock, [{ produit: 'American Water', par_paquet: 12, debut: 0, recu: 612, vendu: -103, perdu: -2, inventaire: 0, fin: await b.stock() }]);
+    assert.deepEqual(r.stock, [{ produit: 'American Water', par_paquet: 12, debut: 0, recu: 612, vendu: -103, bonus: 0, perdu: -2, inventaire: 0, fin: await b.stock() }]);
     assert.deepEqual(r.clotures, [{ devise: 'CDF', nombre: 1, theorique: '15500.00', compte: '15000.00', manquants: '-500.00', excedents: '0.00', verse: '15000.00' }]);
   });
 

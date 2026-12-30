@@ -6,8 +6,8 @@ import { h } from '../ui/dom.js';
 /** { CDF: '10000.00' } → « 10 000 FC ». Chaque devise reste séparée. */
 export const texteDettes = (dettes) => ['CDF', 'USD'].filter((d) => dettes[d]).map((d) => formaterMontant(dettes[d], d)).join(' et ');
 
-/** Crée ou modifie une fiche. Renvoie { id, nom } ou null si abandonné. */
-export async function modifierClient(outils, client, nomPropose) {
+/** Crée ou modifie une fiche. `apres(id)` complète l'enregistrement. Renvoie { id, nom } ou null si abandonné. */
+export async function modifierClient(outils, client, nomPropose, apres) {
   const id = client?.id ?? crypto.randomUUID(); // fixé avant l'envoi : un nouvel essai ne crée pas de doublon
   let nom;
   const fait = await confirmer({
@@ -24,6 +24,7 @@ export async function modifierClient(outils, client, nomPropose) {
       nom = v.nom.trim();
       if (nom.length < 2) throw new Error('Indiquez le nom du client.');
       await outils.appeler('enregistrer_client', { p_id: id, p_name: nom, p_phone: v.telephone, p_address: v.adresse, p_notes: v.note, p_active: v.actif !== 'non' });
+      await apres?.(id);
     },
   });
   return fait ? { id, nom, dettes: {} } : null;

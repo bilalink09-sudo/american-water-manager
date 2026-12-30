@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### 2026-12-30 — Commerciaux de terrain et bonus (Q14)
+- Page **Commerciaux et bonus** : paquets écoulés, bonus remis, à remettre et en attente de paiement, par semaine ou autre période.
+- Bonus calculé par le serveur : une bouteille par paquet payé. Sa remise sort du stock et apparaît dans les rapports et l'audit.
+- Périodes « Cette semaine » et « Semaine dernière », du lundi au dimanche, aussi dans les Rapports.
+- Migration `commerciaux_et_bonus` : table `bonus_deliveries`, fonctions `definir_commercial`, `remettre_bonus`, `annuler_bonus` et `lister_commerciaux`.
+
 ### 2026-12-30 — Préparation de la Phase 10
 - Guides d'utilisation, de maintenance et de mise en production.
 - Sauvegarde automatique chaque nuit, dans un dépôt privé séparé, inactive par défaut.

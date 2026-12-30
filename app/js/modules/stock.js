@@ -4,7 +4,7 @@ import { h } from '../ui/dom.js';
 
 const TYPES = {
   purchase: 'Approvisionnement', purchase_cancel: 'Approvisionnement annulé', sale: 'Vente', sale_cancel: 'Vente annulée',
-  breakage: 'Casse', loss: 'Perte', inventory: 'Inventaire',
+  breakage: 'Casse', loss: 'Perte', inventory: 'Inventaire', bonus: 'Bonus remis', bonus_cancel: 'Bonus annulé',
 };
 
 const signe = (n, parPaquet) => `${n > 0 ? '+' : '−'} ${formaterStock(Math.abs(n), parPaquet)}`;
@@ -79,13 +79,13 @@ export async function afficher(outils) {
     titre: 'Mouvements de stock',
     vide: 'Aucun mouvement enregistré.',
     charger: (debut, nombre) => lire(client.from('stock_movements')
-      .select('id, type, delta, balance_after, reason, created_at, products(name, bottles_per_pack), sales(reference), purchases(reference), profiles(full_name)')
+      .select('id, type, delta, balance_after, reason, created_at, products(name, bottles_per_pack), sales(reference), purchases(reference), bonus_deliveries(reference), profiles(full_name)')
       .order('id', { ascending: false }).range(debut, debut + nombre - 1)),
     colonnes: [
       { titre: 'Date', valeur: (m) => formaterDate(m.created_at) },
       soldes.length > 1 && { titre: 'Produit', valeur: (m) => m.products.name },
       { titre: 'Mouvement', valeur: (m) => TYPES[m.type] },
-      { titre: 'Référence ou motif', valeur: (m) => m.sales?.reference ?? m.purchases?.reference ?? m.reason },
+      { titre: 'Référence ou motif', valeur: (m) => m.sales?.reference ?? m.purchases?.reference ?? m.bonus_deliveries?.reference ?? m.reason },
       { titre: 'Par', valeur: (m) => m.profiles.full_name },
       { titre: 'Quantité', nombre: true, valeur: (m) => signe(m.delta, m.products.bottles_per_pack) },
       { titre: 'Stock après', nombre: true, valeur: (m) => formaterStock(m.balance_after, m.products.bottles_per_pack) },

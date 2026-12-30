@@ -36,6 +36,8 @@ SA = super administrateur, A = administrateur, V = vendeur.
 | Consulter stock, prix, clients et dettes ; créer un client | ✓ | ✓ | ✓ |
 | Vendre au comptant ou à crédit ; ouvrir et compter sa caisse | ✓ | ✓ | ✓ |
 | Consulter ventes, encaissements et caisses | tous | tous | les siens |
+| Voir les bonus des commerciaux et les remettre, dans la limite gagnée | ✓ | ✓ | ✓ |
+| Désigner un commercial, annuler une remise de bonus | ✓ | ✓ | — |
 | Encaisser un remboursement | ✓ | ✓ | option, désactivée |
 | Approvisionnements, prix, fournisseurs, ajustements de stock, dépenses | ✓ | ✓ | — |
 | Annuler une opération, transférer des fonds, change, valider une clôture, contrôler la caisse principale | ✓ | ✓ | — |

@@ -1,7 +1,7 @@
 // Fichiers de l'application disponibles sans réseau. Les données n'y passent jamais.
 // VERSION et FICHIERS sont écrits par « npm run version-app » ; un test vérifie qu'ils sont à jour.
 /* debut-genere */
-const VERSION = 'ad3dfefc65f79cc5';
+const VERSION = '96140d903b54251b';
 const FICHIERS = [
   'css/base.css',
   'icones/icone-180.png',
@@ -22,7 +22,9 @@ const FICHIERS = [
   'js/modules/audit.js',
   'js/modules/caisse.js',
   'js/modules/choix-client.js',
+  'js/modules/choix-periode.js',
   'js/modules/clients.js',
+  'js/modules/commerciaux.js',
   'js/modules/commun-caisse.js',
   'js/modules/connexion.js',
   'js/modules/depenses.js',

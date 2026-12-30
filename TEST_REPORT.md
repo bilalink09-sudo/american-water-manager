@@ -1,5 +1,17 @@
 # Rapport de tests
 
+## Commerciaux et bonus — 30 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur | 78 réussis sur 78, dont 4 nouveaux |
+| Tests SQL | 74 réussis sur 74, dont 10 nouveaux |
+| Tests unitaires | 31 réussis sur 31 |
+| Projet Supabase de test, vraie connexion | 2 réussis sur 2, bonus compris |
+| Accessibilité axe, 15 pages | aucun défaut détecté |
+
+Vérifié : 15 paquets payés donnent 15 bouteilles ; stock diminué, caisse inchangée ; dépassement refusé, même avec trois remises simultanées ; crédit partiellement payé ; vente annulée après remise ; envoi répété après une coupure ; droits du vendeur.
+
 ## Préparation de la Phase 10 — 30 décembre 2026
 
 Tests navigateur 74 sur 74, SQL 64 sur 64, unitaires 31 sur 31 (en local).

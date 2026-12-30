@@ -5,7 +5,7 @@ import { traduireErreur } from '../../app/js/core/supabase.js';
 
 test('le menu dépend du rôle', () => {
   const chemins = (role) => pagesAutorisees(role).map((p) => p.chemin);
-  assert.deepEqual(chemins('seller'), ['tableau-de-bord', 'ventes', 'clients', 'stock', 'caisse', 'mon-compte']);
+  assert.deepEqual(chemins('seller'), ['tableau-de-bord', 'ventes', 'clients', 'commerciaux', 'stock', 'caisse', 'mon-compte']);
   assert.ok(!chemins('admin').includes('audit'));
   assert.ok(chemins('super_admin').includes('audit'));
   assert.deepEqual(chemins(undefined), []);

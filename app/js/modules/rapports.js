@@ -1,8 +1,8 @@
-import { formaterDate, formaterJour, formaterMontant, formaterStock, jourKinshasa } from '../core/formats.js';
+import { formaterJour, formaterMontant, formaterStock } from '../core/formats.js';
 import { additionner } from '../core/montants.js';
-import { periode, PERIODES } from '../core/periodes.js';
-import { champ, DEVISES, indicateur, message, tableau } from '../ui/composants.js';
+import { DEVISES, indicateur, message, tableau } from '../ui/composants.js';
 import { h } from '../ui/dom.js';
+import { zonePeriode } from './choix-periode.js';
 import { nomDevise } from './commun-caisse.js';
 
 const MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -52,7 +52,7 @@ function presenter(r) {
     pied: [...r.couts.map((c) => h('p', {}, `Coût déclaré : ${formaterMontant(c.montant, c.devise)} (${c.nombre} réception${c.nombre > 1 ? 's' : ''}).`)),
       r.sans_cout > 0 && h('p', { class: 'aide' }, `${r.sans_cout} réception${r.sans_cout > 1 ? 's' : ''} sans coût renseigné.`)] }),
     tableau({ titre: 'Stock', vide: 'Aucun produit.', lignes: r.stock, colonnes: [{ titre: 'Produit', valeur: (l) => l.produit }, nombre('Au début', (l) => formaterStock(l.debut, l.par_paquet)),
-      nombre('Reçu', (l) => ecart(l.recu, l.par_paquet)), nombre('Vendu', (l) => ecart(l.vendu, l.par_paquet)), nombre('Casse et pertes', (l) => ecart(l.perdu, l.par_paquet)),
+      nombre('Reçu', (l) => ecart(l.recu, l.par_paquet)), nombre('Vendu', (l) => ecart(l.vendu, l.par_paquet)), nombre('Bonus', (l) => ecart(l.bonus, l.par_paquet)), nombre('Casse et pertes', (l) => ecart(l.perdu, l.par_paquet)),
       nombre('Inventaires', (l) => ecart(l.inventaire, l.par_paquet)), nombre('À la fin', (l) => formaterStock(l.fin, l.par_paquet))],
     pied: h('p', { class: 'aide' }, 'Selon la date d’enregistrement ; les annulations sont déduites.') }),
     tableau({ titre: 'Clôtures de caisse', vide, lignes: r.clotures, colonnes: [devise, nombre('Clôtures', (l) => String(l.nombre)), montant('Théorique', 'theorique'), montant('Compté', 'compte'),
@@ -60,30 +60,6 @@ function presenter(r) {
 }
 
 export async function afficher(outils) {
-  const jour = jourKinshasa();
-  const zone = h('div', {});
-  let numero = 0;
-  const choix = champ({ libelle: 'Période', nom: 'periode', options: PERIODES });
-  const du = champ({ libelle: 'Du', nom: 'du', type: 'date', valeur: jour, max: jour });
-  const au = champ({ libelle: 'Au', nom: 'au', type: 'date', valeur: jour, max: jour });
-  const [select, debut, fin] = [choix.querySelector('select'), du.querySelector('input'), au.querySelector('input')];
-  const charger = async () => {
-    const mien = numero += 1;
-    let resultat;
-    try {
-      if (!debut.value || !fin.value) throw new Error('Indiquez les deux dates de la période.');
-      if (debut.value > fin.value) throw new Error('La date de début est après la date de fin.');
-      resultat = h('div', {}, h('p', { class: 'aide' }, `Du ${formaterJour(debut.value)} au ${formaterJour(fin.value)} inclus. Calculé le ${formaterDate(new Date().toISOString())}.`),
-        presenter(await outils.appeler('rapport_activite', { p_du: debut.value, p_au: fin.value })));
-    } catch (erreur) { resultat = message('erreur', erreur.message); }
-    if (mien === numero) zone.replaceChildren(resultat);
-  };
-  select.addEventListener('change', () => {
-    if (select.value === 'libre') { debut.focus(); return; }
-    [debut.value, fin.value] = periode(select.value, jour);
-    charger();
-  });
-  for (const saisie of [debut, fin]) saisie.addEventListener('change', () => { select.value = 'libre'; charger(); });
-  await charger();
-  return h('div', {}, h('div', { class: 'entete-page' }, h('h1', {}, 'Rapports')), h('div', { class: 'colonnes' }, choix, du, au), zone);
+  return h('div', {}, h('div', { class: 'entete-page' }, h('h1', {}, 'Rapports')),
+    await zonePeriode('jour', async (du, au) => presenter(await outils.appeler('rapport_activite', { p_du: du, p_au: au }))));
 }

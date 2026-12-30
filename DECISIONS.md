@@ -9,6 +9,7 @@ Non modifiables sans accord du propriétaire.
 - Vente à crédit : client obligatoire ; la part non payée n'entre pas en caisse ; la dette garde sa devise.
 - Remboursement partiel ou total, jamais supérieur à la dette.
 - FC et USD jamais additionnés ; tout change est une opération explicite.
+- Commercial de terrain : 1 bouteille de bonus par paquet payé, sortie du stock sans argent (Q14).
 - Clôture journalière obligatoire, par utilisateur et par devise ; réouverture exceptionnelle et auditée.
 - Approvisionnements et dépenses réservés au super administrateur et à l'administrateur.
 - Un administrateur ne peut ni créer ou modifier un super administrateur, ni augmenter ses propres droits. Pas d'inscription publique.
@@ -109,9 +110,15 @@ Points que le cahier des charges ne tranchait pas.
 
 **30/12/2026 — Prix en FC seulement.** Le propriétaire a d'abord choisi FC et USD, puis précisé : vente en francs congolais. Aucun prix USD n'est donc défini et le serveur refuse toute vente en USD.
 
-## 5. Questions ouvertes
+**30/12/2026 — Q14, commerciaux de terrain et bonus.** Réponses du propriétaire :
+- Un commercial paie tout de suite ou plus tard, au prix normal du paquet.
+- Bonus : **1 bouteille par paquet, dès le premier**. Les bouteilles vendues à l'unité ne comptent pas.
+- Seuls les paquets **payés** comptent. Paiement partiel : on compte les paquets entiers couverts par l'argent reçu.
+- Les bouteilles gagnées se cumulent, sans date limite ; le commercial les retire quand il veut.
 
-**Q14 — Commerciaux de terrain et bonus (demandé le 30/12/2026).** Des commerciaux écoulent les paquets à 4 500 FC et reçoivent un bonus en bouteilles, selon la quantité vendue (exemple donné : 15 paquets, 15 bouteilles). Les bonus sortent du stock, sans argent, et doivent être suivis par commercial et par semaine. À préciser avant de développer : mode de paiement, calcul du bonus, moment de la remise, personne autorisée à le remettre.
+Choix d'application, à confirmer à l'usage : un vendeur peut remettre un bonus, car le serveur interdit de dépasser ce qui est gagné et chaque remise est tracée ; seul un responsable désigne un commercial ou annule une remise. Les ventes faites avant la désignation ne comptent pas. Si une vente est annulée après la remise de son bonus, les bouteilles en trop se déduisent des bonus suivants. La remise exige une connexion.
+
+## 5. Questions ouvertes
 
 ### Plus tard
 

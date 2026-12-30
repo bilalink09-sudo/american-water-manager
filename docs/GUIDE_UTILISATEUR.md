@@ -31,6 +31,10 @@ Si la caisse d'hier n'est pas clôturée, il faut d'abord la compter et la faire
 
 **À crédit** : **Choisir un client** (ou **Nouveau client**), indiquer **Payé maintenant** si le client verse une partie, et la date **À payer avant le** si elle est connue. Le reste devient sa dette.
 
+**À un commercial de terrain** : toujours **Choisir un client** et prendre son nom, même au comptant. Sans son nom, ses paquets ne lui donnent aucun bonus.
+
+**Remettre un bonus** : page **Commerciaux et bonus**, **Remettre**, vérifier le nombre de bouteilles, enregistrer, puis donner les bouteilles. Il faut du réseau.
+
 **Erreur de saisie** : un vendeur n'annule pas. Prévenir tout de suite un responsable.
 
 ### 3. Sans réseau
@@ -65,6 +69,9 @@ Après l'envoi, plus de vente dans cette devise jusqu'à la validation.
 ### Autres opérations
 - **Réception** : saisir les paquets reçus. Le coût est facultatif ; le choix **Payé depuis** retire l'argent de cette caisse.
 - **Remboursement d'un client** : **Clients et crédits**, ouvrir la fiche, **Encaisser**.
+- **Nouveau commercial** : **Commerciaux et bonus**, **Nouveau commercial**. S'il est déjà client, ouvrir sa fiche puis **Déclarer commercial**. Ses achats précédents ne comptent pas.
+- **Bilan de la semaine** : **Commerciaux et bonus**, période *Cette semaine* ou *Semaine dernière* : paquets écoulés et bouteilles données, par commercial.
+- **Bonus** : une bouteille par paquet payé. « En attente de paiement » : paquets pris à crédit, pas encore payés. Une remise faite par erreur s'annule avec un motif.
 - **Annuler une vente** : **Ventes**, **Annuler**, avec un motif et la caisse qui rend l'argent. L'opération reste visible, marquée annulée.
 - **Casse, perte ou inventaire** : **Stock**, *Corriger le stock*, avec un motif.
 - **Changer un prix** : **Produits et prix**, **Modifier**. Les ventes passées ne changent pas. Le faire quand tous les téléphones sont connectés.

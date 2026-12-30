@@ -27,7 +27,7 @@ Une migration appliquée n'est jamais réécrite : toute évolution est un nouve
 
 ```
 products ─┬─ price_history
-          ├─ stock_balances ◄── stock_movements ──► sales / purchases
+          ├─ stock_balances ◄── stock_movements ──► sales / purchases / bonus_deliveries
           ├─ purchase_items ──► purchases ──► suppliers
           └─ sale_items ──► sales ──► customers
                              ├──► credits ◄── payments (remboursement)
@@ -51,8 +51,9 @@ cash_accounts ─┬─ cash_sessions ── cash_closings
 | `stock_movements` | Journal du stock | Ajout seul ; motif pour casse, perte, inventaire | Resp. |
 | `suppliers` | Fournisseurs | | Resp. |
 | `purchases`, `purchase_items` | Approvisionnements, en paquets | Coût et devise ensemble | Resp. |
-| `customers` | Clients | | Tous |
-| `sales`, `sale_items` | Ventes, prix copié à la vente | Client obligatoire à crédit ; comptant entièrement payé | Vendeur : les siennes ; resp. |
+| `customers` | Clients ; `commercial` désigne un commercial de terrain | | Tous |
+| `sales`, `sale_items` | Ventes, prix et bonus par paquet copiés à la vente | Client obligatoire à crédit ; comptant entièrement payé | Vendeur : les siennes ; resp. |
+| `bonus_deliveries` | Bonus remis aux commerciaux | Ni suppression ni changement ; jamais plus que le bonus gagné | Vendeur : les siens ; resp. |
 | `credits` | Dette née d'une vente | Remboursé ≤ dette ; reste calculé par la base | Tous |
 | `payments` | Encaissements et reçus | Montant > 0 ; remboursement lié à un crédit | Vendeur : les siens ; resp. |
 | `cash_accounts` | Caisses ; sans utilisateur = principale | Une par utilisateur et devise ; solde `>= 0` | Vendeur : les siennes ; resp. |

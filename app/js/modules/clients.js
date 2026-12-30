@@ -76,6 +76,18 @@ async function annulerRemboursement(outils, p) {
   if (fait) await outils.recharger(`Remboursement ${p.reference} annulé.`);
 }
 
+async function changerStatut(outils, fiche, commercial) {
+  const fait = await confirmer({
+    titre: commercial ? 'Déclarer commercial de terrain ?' : 'Retirer le statut de commercial ?',
+    contenu: h('p', {}, h('strong', {}, fiche.nom), commercial
+      ? ' gagnera une bouteille par paquet payé, à partir de sa prochaine vente. Ses achats précédents ne comptent pas.'
+      : ' ne gagnera plus de bonus sur ses prochaines ventes. Les bouteilles déjà gagnées restent à lui remettre.'),
+    bouton: 'Confirmer',
+    envoyer: () => outils.appeler('definir_commercial', { p_customer_id: fiche.id, p_commercial: commercial }),
+  });
+  if (fait) await outils.recharger(commercial ? 'Commercial enregistré.' : 'Statut de commercial retiré.');
+}
+
 async function pageFiche(outils, id) {
   const { client, lire, session } = outils;
   const responsable = session.compte.role !== 'seller';
@@ -87,7 +99,8 @@ async function pageFiche(outils, id) {
   // Partagée par toute la page : fermer puis rouvrir la fenêtre après une coupure ne compte pas deux fois.
   const rembourser = outils.operation('enregistrer_remboursement');
   const jour = jourKinshasa();
-  const [credits, remboursements, achats] = await Promise.all([
+  const [[{ commercial }], credits, remboursements, achats] = await Promise.all([
+    lire(client.from('customers').select('commercial').eq('id', id)),
     listePaginee({
       titre: 'Crédits', vide: 'Aucun crédit.',
       charger: (debut, nombre) => lire(client.from('credits').select('id, currency, initial_amount::text, repaid_amount::text, remaining::text, cancelled, due_date, created_at, sales(reference)')
@@ -131,7 +144,9 @@ async function pageFiche(outils, id) {
     h('section', { class: 'carte' }, h('h2', {}, 'Reste à payer'),
       h('p', { class: 'valeur' }, texteDettes(fiche.dettes) || 'Aucune dette'),
       h('p', { class: 'aide' }, [fiche.telephone, fiche.adresse, fiche.notes].filter(Boolean).join(' · ') || 'Aucune coordonnée enregistrée.'),
-      !fiche.actif && etiquette('neutre', 'Désactivé')),
+      !fiche.actif && etiquette('neutre', 'Désactivé'),
+      commercial && h('p', {}, etiquette('succes', 'Commercial de terrain'), ' ', h('a', { href: '#/commerciaux' }, 'Voir ses bonus')),
+      responsable && bouton(commercial ? 'Retirer le statut de commercial' : 'Déclarer commercial', () => changerStatut(outils, fiche, !commercial), 'petit')),
     credits, remboursements, achats);
 }
 

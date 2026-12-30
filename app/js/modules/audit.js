@@ -14,13 +14,14 @@ const ACTIONS = {
   'caisse.reouverture': 'Caisse rouverte', 'caisse.transfert': 'Transfert', 'caisse.mouvement_externe': 'Apport ou retrait', 'caisse.controle': 'Contrôle de caisse',
   'caisse.correction': 'Correction de caisse', 'change.creation': 'Change',
   'prix.modification': 'Prix modifié', 'produit.creation': 'Produit créé', 'produit.modification': 'Produit modifié',
-  'client.creation': 'Client créé', 'client.modification': 'Client modifié', 'fournisseur.enregistrement': 'Fournisseur',
+  'client.creation': 'Client créé', 'client.modification': 'Client modifié', 'client.commercial': 'Statut de commercial',
+  'bonus.remise': 'Bonus remis', 'bonus.annulation': 'Bonus annulé', 'fournisseur.enregistrement': 'Fournisseur',
   'compte.creation': 'Compte créé', 'compte.premier_super_admin': 'Premier super administrateur', 'compte.modification': 'Compte modifié',
   'compte.reinitialisation': 'Mot de passe réinitialisé', 'compte.mot_de_passe_choisi': 'Mot de passe choisi',
   'permission.modification': 'Permission modifiée', 'depot.modification': 'Coordonnées du dépôt',
 };
 const DOMAINES = [['', 'Tout'], ['connexion', 'Connexions'], ['vente', 'Ventes'], ['remboursement', 'Remboursements'], ['approvisionnement', 'Approvisionnements'], ['stock', 'Corrections de stock'],
-  ['depense', 'Dépenses'], ['caisse', 'Caisses et clôtures'], ['change', 'Change'], ['prix', 'Prix'], ['client', 'Clients'], ['compte', 'Comptes'], ['permission', 'Permissions'], ['depot', 'Coordonnées du dépôt']];
+  ['depense', 'Dépenses'], ['caisse', 'Caisses et clôtures'], ['change', 'Change'], ['prix', 'Prix'], ['client', 'Clients'], ['bonus', 'Bonus'], ['compte', 'Comptes'], ['permission', 'Permissions'], ['depot', 'Coordonnées du dépôt']];
 
 const nomAction = (code) => ACTIONS[code] ?? code;
 

@@ -47,7 +47,7 @@ describe('application', { concurrency: false }, () => {
     const { page, fermer } = await ouvrir();
     await connecter(page, base.vendeur);
     await titre(page, 'Tableau de bord');
-    assert.deepEqual(await menu(page), ['Tableau de bord', 'Ventes', 'Clients et crédits', 'Stock', 'Caisse', 'Mon compte']);
+    assert.deepEqual(await menu(page), ['Tableau de bord', 'Ventes', 'Clients et crédits', 'Commerciaux et bonus', 'Stock', 'Caisse', 'Mon compte']);
     assert.match(await carte(page, 'Mes ventes du jour'), /3 500 FC[^]*1 vente/);
     assert.equal(await page.getByRole('heading', { name: 'Dépenses du jour' }).count(), 0);
     await page.goto(`${essai.adresse}#/audit`);
@@ -59,7 +59,7 @@ describe('application', { concurrency: false }, () => {
     const { page, fermer } = await ouvrir({ config: { ...CONFIG, environnement: 'production' } });
     await connecter(page, base.vendeur);
     await titre(page, 'Tableau de bord');
-    assert.deepEqual(await menu(page), ['Tableau de bord', 'Ventes', 'Clients et crédits', 'Stock', 'Caisse', 'Mon compte']);
+    assert.deepEqual(await menu(page), ['Tableau de bord', 'Ventes', 'Clients et crédits', 'Commerciaux et bonus', 'Stock', 'Caisse', 'Mon compte']);
     assert.equal(await page.locator('.bandeau-test').count(), 0);
     await fermer();
   });

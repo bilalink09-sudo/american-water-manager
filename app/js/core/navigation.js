@@ -8,6 +8,7 @@ export const PAGES = [
   { chemin: 'tableau-de-bord', titre: 'Tableau de bord', roles: TOUS, module: () => import('../modules/tableau-de-bord.js') },
   { chemin: 'ventes', titre: 'Ventes', roles: TOUS, module: () => import('../modules/ventes.js') },
   { chemin: 'clients', titre: 'Clients et crédits', roles: TOUS, detail: true, module: () => import('../modules/clients.js') },
+  { chemin: 'commerciaux', titre: 'Commerciaux et bonus', roles: TOUS, module: () => import('../modules/commerciaux.js') },
   { chemin: 'stock', titre: 'Stock', roles: TOUS, module: () => import('../modules/stock.js') },
   { chemin: 'approvisionnements', titre: 'Approvisionnements', roles: RESPONSABLES, module: () => import('../modules/approvisionnements.js') },
   { chemin: 'fournisseurs', titre: 'Fournisseurs', roles: RESPONSABLES, module: () => import('../modules/fournisseurs.js') },

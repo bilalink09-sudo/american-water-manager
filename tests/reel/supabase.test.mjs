@@ -140,6 +140,17 @@ test('vraie connexion, compte créé, mot de passe provisoire, vente et réiniti
   await refuser(rembourser(3001));
   await reussir(rembourser(3000));
   assert.deepEqual((await reussir(rpc(jeton, 'lister_clients', { p_client_id: fiche.id })))[0].dettes, {});
+  // Commercial de terrain : deux paquets payés donnent deux bouteilles, pas une de plus.
+  await refuser(rpc(jeton, 'definir_commercial', { p_customer_id: fiche.id, p_commercial: true }), 'acces_refuse');
+  await reussir(rpc(admin, 'definir_commercial', { p_customer_id: fiche.id, p_commercial: true }));
+  await reussir(rpc(admin, 'enregistrer_vente', { p_cle: uuid(), p_kind: 'cash', p_currency: 'CDF', p_customer_id: fiche.id, p_items: [{ product_id: produit.id, packs: 2 }], p_expected_total: 9000 }));
+  const bonus = (bouteilles) => rpc(jeton, 'remettre_bonus', { p_cle: uuid(), p_customer_id: fiche.id, p_product_id: produit.id, p_bottles: bouteilles });
+  await refuser(bonus(3), 'bonus_insuffisant');
+  const remis = await reussir(bonus(2));
+  await refuser(bonus(1), 'bonus_insuffisant');
+  await refuser(api('/rest/v1/bonus_deliveries', { jeton, corps: { bottles: 1 } }));
+  await refuser(rpc(jeton, 'annuler_bonus', { p_cle: uuid(), p_bonus_id: remis.id, p_reason: 'Essai' }), 'acces_refuse');
+  await reussir(rpc(admin, 'annuler_bonus', { p_cle: uuid(), p_bonus_id: remis.id, p_reason: 'Essai' }));
   // Caisse du responsable clôturée : laissée ouverte, elle bloquerait un essai le lendemain.
   const moi = (await reussir(rpc(admin, 'ma_session'))).id;
   const [caisse] = await reussir(api(`/rest/v1/cash_accounts?select=balance::text,cash_sessions(id)&user_id=eq.${moi}&currency=eq.CDF&cash_sessions.status=eq.open`, { jeton: admin }));

@@ -14,7 +14,8 @@ Rien de ce document n'est encore fait. Les étapes marquées 🔒 demandent l'ac
 | 6 | Vendeurs et administrateurs : nom, adresse e-mail, rôle | |
 | 7 | Vente en USD | Non : prix en FC seulement (30/12/2026) |
 | 8 | Dettes déjà dues | Aucune (30/12/2026) |
-| 9 | Date et heure de démarrage | |
+| 9 | Commerciaux de terrain : noms, téléphones, bonus déjà dus éventuels | |
+| 10 | Date et heure de démarrage | |
 
 Ne pas écrire les adresses e-mail ni les téléphones dans ce fichier : il est suivi par Git.
 
@@ -50,11 +51,12 @@ Toute opération en production reste dans l'historique : **pas de vente d'essai*
 À saisir par un responsable, dépôt fermé, juste avant la première vente.
 
 1. **Paramètres** : coordonnées du reçu.
-2. **Produits et prix** : vérifier 4 500 FC et 500 FC ; prix USD si décidés.
+2. **Produits et prix** : vérifier 4 500 FC et 500 FC ; aucun prix USD.
 3. **Stock** : compter réellement, puis *Corriger le stock*, raison *Inventaire*, motif « Stock d'ouverture ». Ne pas utiliser une réception : elle fausserait les achats.
 4. **Caisse** : **Apport ou retrait**, un apport par devise, motif « Solde d'ouverture ».
 5. **Utilisateurs** : créer les comptes et remettre chaque mot de passe en main propre.
-6. Chaque vendeur ouvre sa caisse ; lui **Transférer** son fonds de monnaie.
+6. **Commerciaux et bonus** : créer la fiche de chaque commercial **avant** sa première vente.
+7. Chaque vendeur ouvre sa caisse ; lui **Transférer** son fonds de monnaie.
 
 ### Dettes déjà dues
 
