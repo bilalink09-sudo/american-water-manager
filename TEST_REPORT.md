@@ -3,7 +3,7 @@
 ## Réglages du projet Supabase de test — 30 décembre 2026
 
 - `scripts/verifier-projet.mjs` : 5 contrôles réussis sur 5. L'inscription publique est fermée ; la création de comptes par un responsable fonctionne toujours (essai réel 2 sur 2).
-- **Échec : règle des mots de passe absente côté serveur.** Un mot de passe de 9 caractères, de lettres seules ou de chiffres seuls est accepté par appel direct. Réglage à faire dans Supabase, puis à revérifier.
+- Mots de passe : moins de 10 caractères refusés par Supabase. **Reste à régler** : 13 lettres seules ou 13 chiffres seuls sont encore acceptés par appel direct.
 
 ## Commerciaux et bonus — 30 décembre 2026
 
