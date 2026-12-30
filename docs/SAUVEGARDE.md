@@ -37,7 +37,7 @@ Le fichier `.github/workflows/sauvegarde.yml` sauvegarde à 23 h 37, heure de Ki
 
 Lancer ensuite une première fois à la main : *Actions → Sauvegarde chiffrée → Run workflow*. GitHub prévient par e-mail en cas d'échec. Copier régulièrement une sauvegarde **ailleurs** que sur GitHub.
 
-Si le dépôt est public, tout utilisateur connecté à GitHub peut télécharger ces fichiers. Ils restent chiffrés, mais c'est une raison de plus de préférer un dépôt privé.
+**Attention** : le dépôt sera public. Tout utilisateur connecté à GitHub pourra télécharger ces fichiers. Ils sont illisibles sans la clé privée, mais si elle était volée un jour, d'anciennes copies le deviendraient. Lieu de conservation à confirmer avant d'activer cette tâche.
 
 ## Restaurer
 
