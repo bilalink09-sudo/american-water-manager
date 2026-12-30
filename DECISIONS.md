@@ -103,11 +103,9 @@ Points que le cahier des charges ne tranchait pas.
 
 **30/12/2026 — Nouveau dépôt `american-water-manager`.** Il reprend tout l'historique sans cette adresse. L'ancien, `Gescom-rdc`, reste privé et sert d'archive : ne jamais le rendre public.
 
+**30/12/2026 — Q2, Supabase en production : offre gratuite.** Décision prise après signalement du risque R2 : pause après une semaine de faible activité, aucune sauvegarde fournie. Conséquences : la sauvegarde chiffrée automatique, copiée hors de Supabase, et une restauration réussie deviennent **obligatoires avant la première donnée réelle**. Le projet de test `american-water-test` (Paris) existe depuis le 26/12/2026.
+
 ## 5. Questions ouvertes
-
-### Pour terminer la Phase 1
-
-**Q2 — Supabase.** Projet de test `american-water-test` créé le 26/12/2026 avec l'accord du propriétaire (offre gratuite, Paris). Reste à décider : l'offre du projet de production.
 
 ### Plus tard
 

@@ -88,4 +88,4 @@ Contraintes : modules ES natifs, navigation par `#/route` et chemins relatifs, p
 
 L'URL du projet et la clé publiable sont publiques par nature ; la sécurité repose sur la RLS. La clé secrète, le mot de passe de base et la clé de chiffrement des sauvegardes restent dans les coffres de secrets de Supabase et de GitHub.
 
-**Sauvegardes** : celles de Supabase (offre Pro), plus un export chiffré régulier hors de la plateforme, décrit et essayé dans [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md).
+**Sauvegardes** : l'offre gratuite de Supabase n'en fournit pas ; un export chiffré régulier est donc gardé hors de la plateforme, décrit et essayé dans [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md).

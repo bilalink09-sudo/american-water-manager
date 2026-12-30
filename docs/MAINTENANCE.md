@@ -14,6 +14,13 @@ Repère de taille mesuré : environ 2 Kio par vente, soit 218 Mo pour 110 000 ve
 
 GitHub [suspend les tâches planifiées](https://docs.github.com/actions/managing-workflow-runs/disabling-and-enabling-a-workflow) d'un dépôt **public** après 60 jours sans activité : les réactiver dans *Actions*.
 
+### Offre gratuite de Supabase
+
+- Après environ une semaine de faible activité, le projet est [mis en pause](https://supabase.com/docs/guides/platform/free-project-pausing). Supabase prévient par e-mail : lire cette boîte, surtout pendant une fermeture du dépôt.
+- Pour relancer : tableau de bord Supabase, choisir le projet, **Resume project**. Les données reviennent ; les téléphones envoient ensuite leurs ventes en attente.
+- Supabase ne garde aucune sauvegarde récupérable : une sauvegarde automatique en échec se répare **le jour même**.
+- Surveiller la taille de la base chaque mois et passer à l'offre payante avant d'atteindre la limite affichée par Supabase.
+
 ## Pannes
 
 | Constat | Première action |

@@ -7,7 +7,7 @@ Rien de ce document n'est encore fait. Les étapes marquées 🔒 demandent l'ac
 | N° | Sujet | Réponse |
 |---|---|---|
 | 1 | GitHub | Dépôt public, offre gratuite (30/12/2026) |
-| 2 | Supabase : offre Pro (conseillée), ou gratuite avec risque de pause | |
+| 2 | Supabase | Offre gratuite (30/12/2026) |
 | 3 | Nom exact, adresse, téléphone et mentions légales du dépôt | |
 | 4 | Imprimante (modèle, largeur du papier) et appareils utilisés | |
 | 5 | Nom affiché du super administrateur, et une seconde personne de confiance | |
@@ -31,7 +31,7 @@ Ne pas écrire les adresses e-mail ni les téléphones dans ce fichier : il est 
    ```
 
 6. Créer le compte du propriétaire, puis exécuter `supabase/scripts/premier_super_admin.sql`.
-7. Mettre en place la sauvegarde et réussir un essai de restauration ([SAUVEGARDE.md](SAUVEGARDE.md)).
+7. **Obligatoire avec l'offre gratuite** : activer la sauvegarde automatique et réussir une restauration entre deux projets Supabase ([SAUVEGARDE.md](SAUVEGARDE.md)).
 8. 🔒 Rendre public le dépôt `american-water-manager` (jamais l'ancien `Gescom-rdc`) (*Settings → General → Change visibility*), choisir *Settings → Pages → Source : GitHub Actions*, créer les variables `SUPABASE_URL_PRODUCTION` et `SUPABASE_CLE_PUBLIQUE_PRODUCTION`, puis lancer le déploiement « production ».
 
 ## C. Essayer avant l'ouverture
