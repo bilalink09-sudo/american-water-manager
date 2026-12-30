@@ -1,7 +1,7 @@
 // Télécharge PostgREST, l'API utilisée par Supabase, pour les tests navigateur.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const VERSION = 'v18.0';
@@ -19,6 +19,14 @@ export function installerPostgrest() {
     `https://github.com/PostgREST/postgrest/releases/download/${VERSION}/postgrest-${VERSION}-linux-static-x86-64.tar.xz`], { maxBuffer: 5e7 });
   if (createHash('sha256').update(archive).digest('hex') !== EMPREINTE) throw new Error('Empreinte de PostgREST inattendue.');
   mkdirSync(dossier, { recursive: true });
-  writeFileSync(`${dossier}archive.tar.xz`, archive);
-  execFileSync('tar', ['xf', `${dossier}archive.tar.xz`, '-C', dossier]);
+  // Plusieurs fichiers de tests démarrent ensemble : chacun prépare sa copie,
+  // puis la met en place d'un seul coup. Personne ne voit un fichier incomplet.
+  const provisoire = mkdtempSync(`${dossier}installation-`);
+  try {
+    writeFileSync(`${provisoire}/archive.tar.xz`, archive);
+    execFileSync('tar', ['xf', `${provisoire}/archive.tar.xz`, '-C', provisoire]);
+    renameSync(`${provisoire}/postgrest`, POSTGREST);
+  } finally {
+    rmSync(provisoire, { recursive: true });
+  }
 }

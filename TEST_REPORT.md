@@ -1,5 +1,12 @@
 # Rapport de tests
 
+## Contrôles bloqués chez GitHub — 30 décembre 2026
+
+- Trois contrôles arrêtés à la limite de 15 minutes, dont deux avant publication : rien n'a été mis en ligne.
+- Cause : les fichiers de tests installaient PostgREST en même temps au même endroit ; l'un lisait l'archive incomplète d'un autre, puis le navigateur déjà lancé n'était pas fermé. Défaut des tests, pas de l'application.
+- Reproduit : 14 installations simultanées sur 18 en échec. Corrigé : 18 sur 18 réussies, et une préparation ratée s'arrête en moins d'une seconde.
+- Garde-fous : 3 minutes par fichier de tests navigateur, 5 minutes pour l'étape chez GitHub.
+
 ## Réglages du projet Supabase de test — 30 décembre 2026
 
 - `scripts/verifier-projet.mjs` : 5 contrôles réussis sur 5. L'inscription publique est fermée ; la création de comptes par un responsable fonctionne toujours (essai réel 2 sur 2).
