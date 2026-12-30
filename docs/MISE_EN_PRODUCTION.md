@@ -13,7 +13,7 @@ Rien de ce document n'est encore fait. Les étapes marquées 🔒 demandent l'ac
 | 5 | Nom affiché du super administrateur, et une seconde personne de confiance | |
 | 6 | Vendeurs et administrateurs : nom, adresse e-mail, rôle | |
 | 7 | Prix en USD, ou « pas de vente en USD » | |
-| 8 | Dettes déjà dues : voir la section D | |
+| 8 | Dettes déjà dues | Aucune (30/12/2026) |
 | 9 | Date et heure de démarrage | |
 
 Ne pas écrire les adresses e-mail ni les téléphones dans ce fichier : il est suivi par Git.
@@ -56,15 +56,9 @@ Toute opération en production reste dans l'historique : **pas de vente d'essai*
 5. **Utilisateurs** : créer les comptes et remettre chaque mot de passe en main propre.
 6. Chaque vendeur ouvre sa caisse ; lui **Transférer** son fonds de monnaie.
 
-### Dettes déjà dues : décision nécessaire
+### Dettes déjà dues
 
-L'application ne sait pas encore les inscrire : une dette naît seulement d'une vente. Saisir de fausses ventes fausserait le stock et le chiffre d'affaires. Trois possibilités :
-
-| Choix | Effet |
-|---|---|
-| **Ajouter une « dette d'ouverture »** (conseillé) | Client, montant, devise et motif ; ni stock, ni caisse, ni chiffre d'affaires. Le remboursement entre en caisse normalement. Demande une petite évolution de la base |
-| Garder les anciennes dettes sur papier | Rien à développer, mais l'argent remboursé devra être saisi comme apport |
-| Aucune dette ancienne | Rien à faire |
+Aucune, selon le propriétaire (30/12/2026). L'application ne permet pas d'en inscrire : si une dette ancienne apparaît avant l'ouverture, ne pas saisir de fausse vente et revoir cette décision.
 
 ## E. Le premier jour
 

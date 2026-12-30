@@ -97,6 +97,8 @@ Points que le cahier des charges ne tranchait pas.
 - Sauvegarde avec `pg_dump` et `age`, sans service payant. Restauration dans un projet neuf seulement, jamais par-dessus une base existante.
 - Aucun index ajouté malgré l'avis de Supabase : avec 110 000 ventes, les écrans n'en ont pas besoin.
 
+**30/12/2026 — Q13, dettes déjà dues au démarrage : aucune.** Pas de « dette d'ouverture » à développer.
+
 ## 5. Questions ouvertes
 
 ### Pour terminer la Phase 1
@@ -107,9 +109,6 @@ Points que le cahier des charges ne tranchait pas.
 
 **Q11 — Dépôt privé ou public ?** Pages exige GitHub Pro (payant) pour un dépôt privé ; avec l'offre gratuite, le dépôt doit devenir public, donc tout le code et cette documentation aussi. Dans les deux cas, le site publié est accessible à tous : la protection vient de la connexion et de la RLS.
 *Recommandation : GitHub Pro et dépôt privé.*
-
-**Q13 — Dettes déjà dues au démarrage.** L'application ne peut pas les inscrire sans fausser stock et chiffre d'affaires.
-*Recommandation : ajouter une « dette d'ouverture », réservée aux responsables, sans effet sur le stock, la caisse ni le chiffre d'affaires. Détail dans [docs/MISE_EN_PRODUCTION.md](docs/MISE_EN_PRODUCTION.md).*
 
 ### Plus tard
 
