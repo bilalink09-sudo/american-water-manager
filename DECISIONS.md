@@ -107,9 +107,11 @@ Points que le cahier des charges ne tranchait pas.
 
 **30/12/2026 — Lieu des sauvegardes : dépôt privé `american-water-sauvegardes`,** plus une copie hebdomadaire hors de GitHub. Il utilise sa propre copie des outils, pour qu'une modification du dépôt public n'atteigne pas le mot de passe de la base.
 
-**30/12/2026 — Vente en FC et en USD dès le démarrage.** Les prix en USD restent à fournir par le propriétaire. Tant qu'un prix manque, le serveur refuse la vente correspondante.
+**30/12/2026 — Prix en FC seulement.** Le propriétaire a d'abord choisi FC et USD, puis précisé : vente en francs congolais. Aucun prix USD n'est donc défini et le serveur refuse toute vente en USD.
 
 ## 5. Questions ouvertes
+
+**Q14 — Commerciaux de terrain et bonus (demandé le 30/12/2026).** Des commerciaux écoulent les paquets à 4 500 FC et reçoivent un bonus en bouteilles, selon la quantité vendue (exemple donné : 15 paquets, 15 bouteilles). Les bonus sortent du stock, sans argent, et doivent être suivis par commercial et par semaine. À préciser avant de développer : mode de paiement, calcul du bonus, moment de la remise, personne autorisée à le remettre.
 
 ### Plus tard
 

@@ -12,7 +12,7 @@ Rien de ce document n'est encore fait. Les étapes marquées 🔒 demandent l'ac
 | 4 | Imprimante (modèle, largeur du papier) et appareils utilisés | |
 | 5 | Nom affiché du super administrateur, et une seconde personne de confiance | |
 | 6 | Vendeurs et administrateurs : nom, adresse e-mail, rôle | |
-| 7 | Vente en USD | Oui, dès le démarrage (30/12/2026). **Prix du pack et de la bouteille : à fournir** |
+| 7 | Vente en USD | Non : prix en FC seulement (30/12/2026) |
 | 8 | Dettes déjà dues | Aucune (30/12/2026) |
 | 9 | Date et heure de démarrage | |
 
