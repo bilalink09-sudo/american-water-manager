@@ -13,7 +13,14 @@ export async function preparer() {
   const serveur = creerServeur(site);
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
   const adresse = `http://127.0.0.1:${serveur.address().port}${BASE}`;
-  const [supabase, navigateur] = await Promise.all([creerSupabaseLocal(), chromium.launch()]);
+  const prets = await Promise.allSettled([creerSupabaseLocal(), chromium.launch()]);
+  const [supabase, navigateur] = prets.map((p) => p.value);
+  const echec = prets.find((p) => p.status === 'rejected');
+  if (echec) { // sans cette fermeture, le programme de test attendrait sans fin
+    serveur.close();
+    await Promise.all([navigateur?.close(), supabase?.fermer()]);
+    throw echec.reason;
+  }
 
   async function ouvrir({ config = CONFIG, taille = { width: 1366, height: 768 }, chemin = '', installee = false } = {}) {
     // « installee » : avec le Service Worker, comme sur un vrai appareil.

@@ -11,6 +11,7 @@
 ### 2026-12-30 — Préparation de la Phase 10
 - Guides d'utilisation, de maintenance et de mise en production.
 - Sauvegarde automatique chaque nuit, dans un dépôt privé séparé, inactive par défaut.
+- Tests navigateur : installation simultanée de PostgREST corrigée, durée limitée.
 - `scripts/verifier-projet.mjs` : contrôle des réglages d'un projet Supabase, sans rien écrire.
 
 ### 2026-12-28 — Phase 9
