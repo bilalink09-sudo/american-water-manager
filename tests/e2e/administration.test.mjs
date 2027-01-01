@@ -44,9 +44,12 @@ describe('administration', { concurrency: false }, () => {
     await page.getByLabel('Période').selectOption('hier');
     await page.locator('section.carte').filter({ has: page.getByRole('heading', { name: 'Ventes', exact: true }) }).getByText('Aucune opération').waitFor();
     await page.getByLabel('Période').selectOption('annee');
-    await page.getByRole('heading', { name: 'Évolution par mois' }).waitFor();
-    assert.match(await carte(page, 'Évolution par mois'), /décembre 20\d\d|\w+ 20\d\d/);
+    assert.match(await page.getByLabel('Du', { exact: true }).inputValue(), /^20\d\d-01-01$/);
+    // Plus de deux mois, quel que soit le jour du test : en janvier, « Cette année » s'affiche par jour.
     await page.getByLabel('Du', { exact: true }).fill('2020-01-01');
+    await page.getByLabel('Du', { exact: true }).dispatchEvent('change');
+    await page.getByRole('heading', { name: 'Évolution par mois' }).waitFor();
+    assert.match(await carte(page, 'Évolution par mois'), /(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) 20\d\d[^]*30 500 FC/);
     await page.getByLabel('Au', { exact: true }).fill('2019-01-01');
     await page.getByLabel('Au', { exact: true }).dispatchEvent('change');
     await page.getByText('La date de début est après').waitFor();

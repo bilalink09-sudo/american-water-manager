@@ -6,6 +6,7 @@
 - Cause : les fichiers de tests installaient PostgREST en même temps au même endroit ; l'un lisait l'archive incomplète d'un autre, puis le navigateur déjà lancé n'était pas fermé. Défaut des tests, pas de l'application.
 - Reproduit : 14 installations simultanées sur 18 en échec. Corrigé : 18 sur 18 réussies, et une préparation ratée s'arrête en moins d'une seconde.
 - Garde-fous : 3 minutes par fichier de tests navigateur, 5 minutes pour l'étape chez GitHub.
+- 1er janvier 2027 : un test de rapport échouait, car il supposait l'année déjà avancée de deux mois. Test rendu indépendant de la date ; l'application affichait correctement l'évolution par jour. Suites complètes ce jour-là : 31, 74 et 78 réussites.
 
 ## Réglages du projet Supabase de test — 30 décembre 2026
 
