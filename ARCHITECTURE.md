@@ -62,7 +62,8 @@ app/                    Frontend publié tel quel (aucune compilation)
   css/
   js/main.js            démarrage, cadre et affichage des pages
   js/core/              configuration, session, navigation, client Supabase, formats
-  js/ui/                composants réutilisables
+  js/ui/                composants réutilisables ; cadre.js (menu, barre, tiroir) et icones.js
+  polices/              police Figtree embarquée (aucun appel extérieur)
   js/modules/           un fichier par page ; `afficher(outils, detail)` renvoie l'élément
   js/offline/           IndexedDB, file d'attente, synchronisation
   vendor/               supabase-js, version figée (nécessaire hors connexion)

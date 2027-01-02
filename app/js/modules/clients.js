@@ -32,7 +32,7 @@ async function pageListe(outils) {
       const nouveau = await modifierClient(outils);
       if (nouveau) location.hash = `#/clients/${nouveau.id}`;
     })),
-    h('div', { class: 'colonnes' }, recherche.element, filtre), zone);
+    h('div', { class: 'colonnes filtres' }, recherche.element, filtre), zone);
 }
 
 async function encaisser(outils, fiche, credit, operation) {

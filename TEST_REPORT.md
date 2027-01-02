@@ -1,5 +1,18 @@
 # Rapport de tests
 
+## Refonte de l'interface — 2 janvier 2027
+
+| Contrôle | Résultat |
+|---|---|
+| Tests navigateur | 81 réussis sur 81 : les 78 existants, inchangés, et 3 nouveaux |
+| Tests SQL | 74 réussis sur 74 |
+| Tests unitaires | 31 réussis sur 31 |
+| Accessibilité axe, 15 pages | aucun défaut détecté |
+
+Nouveaux tests : menu et barre immobiles pendant le défilement ; menu en tiroir (ouverture, quatre façons de fermer, agrandissement de la fenêtre) ; 16 pages à 8 largeurs, de 320 à 1920 px, sans débordement ni montant coupé.
+
+Non exécutés : téléphones et tablettes réels, Safari, Firefox, imprimante.
+
 ## Contrôles bloqués chez GitHub — 30 décembre 2026
 
 - Trois contrôles arrêtés à la limite de 15 minutes, dont deux avant publication : rien n'a été mis en ligne.

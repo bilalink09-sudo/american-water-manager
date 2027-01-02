@@ -1,7 +1,7 @@
 // Fichiers de l'application disponibles sans réseau. Les données n'y passent jamais.
 // VERSION et FICHIERS sont écrits par « npm run version-app » ; un test vérifie qu'ils sont à jour.
 /* debut-genere */
-const VERSION = '96140d903b54251b';
+const VERSION = 'ee52e626f60d87ed';
 const FICHIERS = [
   'css/base.css',
   'icones/icone-180.png',
@@ -44,9 +44,12 @@ const FICHIERS = [
   'js/offline/installation.js',
   'js/offline/reseau.js',
   'js/offline/stockage.js',
+  'js/ui/cadre.js',
   'js/ui/composants.js',
   'js/ui/dom.js',
+  'js/ui/icones.js',
   'manifest.webmanifest',
+  'polices/figtree.woff2',
   'vendor/supabase-js-2.121.0.js',
 ];
 /* fin-genere */

@@ -16,6 +16,9 @@ Mot de passe oublié : un responsable en crée un nouveau, provisoire.
 - **Android (Chrome)** : menu **⋮**, puis *Ajouter à l'écran d'accueil*.
 - **iPhone (Safari)** : *Partager*, puis *Sur l'écran d'accueil*.
 
+### Se déplacer
+Sur ordinateur, le menu reste à gauche de l'écran. Sur téléphone ou tablette, touchez les trois traits en haut à gauche pour l'ouvrir ; touchez une page, la croix ou à côté du menu pour le refermer.
+
 ## Vendeur
 
 ### 1. Ouvrir sa caisse

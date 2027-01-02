@@ -168,13 +168,14 @@ function nouvelleVente(outils, { produits, maCaisse, tarifs: tarifsLus }) {
   }
 
   const formulaireVente = formulaire({
-    champs: [rappel,
-      ...articles.map(({ produit, tarif, paquets, bouteilles }) => h('fieldset', {}, h('legend', {}, produit.name), tarif, h('div', { class: 'colonnes' }, paquets, bouteilles))),
-      h('div', { class: 'colonnes' }, champ({ libelle: 'Devise', nom: 'devise', options: devises }), champ({ libelle: 'Type de vente', nom: 'type', options: TYPES })),
-      zoneClient, zoneCredit, conseils, total],
+    champs: [h('div', { class: 'vente-saisie' }, rappel,
+      articles.map(({ produit, tarif, paquets, bouteilles }) => h('fieldset', {}, h('legend', {}, produit.name), tarif, h('div', { class: 'colonnes' }, paquets, bouteilles))),
+      h('div', { class: 'colonnes' }, champ({ libelle: 'Devise', nom: 'devise', options: devises }), champ({ libelle: 'Type de vente', nom: 'type', options: TYPES }))),
+    h('div', { class: 'vente-resume' }, zoneClient, zoneCredit, conseils, total)],
     bouton: 'Vérifier la vente',
     envoyer: verifier,
   });
+  formulaireVente.classList.add('vente');
   formulaireVente.addEventListener('input', (e) => { if (e.target.name) actualiser(); });
   actualiser();
   return h('section', { class: 'carte' }, h('h2', {}, 'Nouvelle vente'), formulaireVente);

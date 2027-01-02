@@ -81,7 +81,7 @@ export const indicateur = ({ titre, valeurs, aide }) => h('section', { class: 'c
 export function tableau({ titre, colonnes, lignes, vide, pied }) {
   return h('section', { class: 'carte' },
     h('h2', {}, titre),
-    lignes.length === 0 ? h('p', { class: 'aide' }, vide) : h('table', {},
+    lignes.length === 0 ? h('p', { class: 'aide vide' }, vide) : h('table', { class: colonnes.length > 6 && 'large' },
       h('thead', {}, h('tr', {}, colonnes.map((c) => h('th', { scope: 'col', class: c.nombre && 'nombre' }, c.titre)))),
       h('tbody', {}, lignes.map((ligne) => h('tr', { class: ligne.cancelled_at && 'annulee' },
         colonnes.map((c) => h('td', { 'data-titre': c.titre, class: c.nombre && 'nombre' }, c.valeur(ligne)))))),
@@ -132,7 +132,7 @@ export async function zoneFiltree(champs, dessiner) {
     try { resultat = await dessiner(Object.fromEntries(new FormData(element))); } catch (erreur) { resultat = message('erreur', erreur.message); }
     if (mien === numero) zone.replaceChildren(resultat);
   };
-  const element = h('form', { class: 'colonnes', onchange: actualiser, onsubmit: (e) => e.preventDefault() }, champs);
+  const element = h('form', { class: 'colonnes filtres', onchange: actualiser, onsubmit: (e) => e.preventDefault() }, champs);
   await actualiser();
   return h('div', {}, element, zone);
 }
@@ -154,7 +154,7 @@ export async function listePaginee({ charger, taille = 30, ...options }) {
           zone.append(message('erreur', erreur.message));
           e.target.disabled = false;
         }
-      })] : []));
+      }, 'suite')] : []));
   };
   let page = 1;
   dessiner();

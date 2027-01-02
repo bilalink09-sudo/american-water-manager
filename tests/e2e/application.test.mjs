@@ -167,4 +167,73 @@ describe('application', { concurrency: false }, () => {
       await fermer();
     }
   });
+
+  test('ordinateur : menu et barre fixes pendant le défilement, titre rappelé dans la barre', async () => {
+    const { page, fermer } = await ouvrir({ chemin: '#/rapports', taille: { width: 1366, height: 700 } });
+    await connecter(page, base.superAdmin);
+    await titre(page, 'Rapports');
+    const places = () => page.evaluate(() => ['nav', '.barre'].map((s) => { const { top, left, height } = document.querySelector(s).getBoundingClientRect(); return [top, left, height]; }));
+    const avant = await places();
+    assert.equal(avant[0][2], 700); // le menu occupe toute la hauteur
+    await page.evaluate(() => scrollTo(0, 900));
+    await page.locator('.barre.defile').waitFor();
+    assert.ok(await page.evaluate(() => scrollY) > 400);
+    assert.deepEqual(await places(), avant);
+    assert.equal(await page.getByRole('button', { name: 'Menu' }).isVisible(), false);
+    await fermer();
+  });
+
+  test('téléphone : le menu s’ouvre en tiroir, se ferme de quatre façons et rend la main', async () => {
+    const { page, fermer } = await ouvrir({ taille: { width: 390, height: 700 } });
+    await connecter(page, base.superAdmin);
+    await titre(page, 'Tableau de bord');
+    const bouton = page.getByRole('button', { name: 'Menu' });
+    const nav = page.locator('nav');
+    await page.evaluate(() => scrollTo(0, 600));
+    const ouvrirMenu = async () => { await bouton.click(); await nav.waitFor(); };
+    await ouvrirMenu(); // la barre est restée accessible malgré le défilement
+    assert.equal(await page.evaluate(() => document.querySelector('.principal').inert && document.activeElement.ariaLabel), 'Fermer');
+    await page.keyboard.press('Escape');
+    assert.equal(await nav.isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.ariaLabel), 'Menu');
+    await ouvrirMenu();
+    await nav.getByRole('button', { name: 'Fermer' }).click();
+    assert.equal(await nav.isVisible(), false);
+    await ouvrirMenu();
+    await page.mouse.click(380, 400); // à côté du menu
+    assert.equal(await nav.isVisible(), false);
+    await ouvrirMenu();
+    await nav.getByRole('link', { name: 'Stock' }).click();
+    await titre(page, 'Stock');
+    assert.equal(await nav.isVisible(), false);
+    assert.equal(await page.evaluate(() => document.querySelector('.principal').inert), false);
+    // Agrandir la fenêtre, menu ouvert : la page ne doit pas rester bloquée.
+    await ouvrirMenu();
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.waitForFunction(() => !document.querySelector('.principal').inert);
+    assert.equal(await nav.isVisible(), true);
+    await fermer();
+  });
+
+  test('toutes les pages, de 320 à 1920 px : rien ne déborde, aucun montant coupé', async () => {
+    const pages = ['tableau-de-bord', 'ventes', 'clients', 'commerciaux', 'stock', 'approvisionnements', 'fournisseurs', 'produits', 'caisse', 'caisse/change', 'depenses', 'rapports', 'utilisateurs', 'audit', 'parametres', 'mon-compte'];
+    const { page, fermer } = await ouvrir();
+    await connecter(page, base.superAdmin);
+    await titre(page, 'Tableau de bord');
+    for (const chemin of pages) {
+      await page.evaluate((c) => { location.hash = `#/${c}`; }, chemin);
+      await page.waitForFunction((c) => location.hash === `#/${c}` && !document.querySelector('main > .chargement') && document.querySelector('main h1'), chemin);
+      for (const width of [320, 390, 600, 820, 960, 1100, 1366, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        const defauts = await page.evaluate(() => {
+          const liste = document.documentElement.scrollWidth > innerWidth ? ['page trop large'] : [];
+          for (const carte of document.querySelectorAll('main .carte')) if (carte.scrollWidth > carte.clientWidth + 1) liste.push(`carte : ${carte.textContent.slice(0, 40)}`);
+          for (const v of document.querySelectorAll('.indicateur .valeur')) if (/^[\d\s]+(,\d+)?\s(FC|USD)$/.test(v.textContent) && v.clientHeight > 45) liste.push(`montant coupé : ${v.textContent}`);
+          return liste;
+        });
+        assert.deepEqual(defauts, [], `${chemin} à ${width} px`);
+      }
+    }
+    await fermer();
+  });
 });

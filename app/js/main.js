@@ -11,9 +11,12 @@ import { choisirBase } from './offline/stockage.js';
 import { formaterDate } from './core/formats.js';
 import { bouton, chargement, confirmer, message } from './ui/composants.js';
 import { h } from './ui/dom.js';
+import { creerCadre } from './ui/cadre.js';
+import { goutte } from './ui/icones.js';
 
 const racine = document.querySelector('#application');
 let config, client, session, file;
+let cadre = null; // menu et barre supérieure autour de la page
 let contenu = null; // zone de page, présente seulement une fois connecté
 let avis = null; // confirmation à montrer au prochain affichage de la page
 let pageAncienne = false; // la page montre des données gardées sur l'appareil
@@ -26,7 +29,7 @@ const bandeauTest = () => config?.environnement === 'test'
 
 function ecranErreur(erreur) {
   contenu = null;
-  racine.replaceChildren(h('main', { class: 'connexion' }, h('div', { class: 'carte' },
+  racine.replaceChildren(h('main', { class: 'connexion' }, h('div', { class: 'carte' }, goutte(),
     h('h1', {}, 'American Water Manager'),
     message('erreur', erreur instanceof ErreurConfiguration || erreur instanceof ErreurApi
       ? erreur.message : 'L’application n’a pas pu démarrer.'),
@@ -111,31 +114,9 @@ function ecranPrincipal() {
     return;
   }
   const { nom, role, role_libelle: libelle } = session.compte;
-  const menu = h('nav', { id: 'menu', 'aria-label': 'Menu principal' },
-    h('ul', {}, pagesAutorisees(role).map((p) => {
-      if (p.module) return h('li', {}, h('a', { href: `#/${p.chemin}` }, p.titre));
-      // Les modules à venir ne sont annoncés que sur le site de test.
-      return config.environnement === 'test' && h('li', {}, h('span', { class: 'a-venir' }, p.titre, h('small', {}, `Phase ${p.phase}`)));
-    })));
-  const ouvrir = h('button', { type: 'button', class: 'bouton ouvrir-menu', 'aria-expanded': 'false', 'aria-controls': 'menu',
-    onclick: () => basculerMenu(ouvrir.getAttribute('aria-expanded') !== 'true') }, 'Menu');
-  const basculerMenu = (visible) => {
-    ouvrir.setAttribute('aria-expanded', String(visible));
-    menu.classList.toggle('visible', visible);
-  };
-  menu.addEventListener('click', (e) => { if (e.target.closest('a')) basculerMenu(false); });
-
   contenu = h('main', { id: 'contenu', tabindex: '-1' });
-  racine.replaceChildren(...[
-    bandeauTest(),
-    h('header', { class: 'barre' },
-      ouvrir,
-      h('strong', { class: 'marque' }, 'American Water Manager'),
-      h('span', { class: 'utilisateur' }, nom, h('small', {}, libelle)),
-      h('button', { type: 'button', class: 'bouton', onclick: deconnecter }, 'Déconnexion')),
-    etatSynchro,
-    h('div', { class: 'corps' }, menu, contenu),
-  ].filter(Boolean));
+  cadre = creerCadre({ pages: pagesAutorisees(role), annoncer: config.environnement === 'test', nom, libelle, deconnecter, bandeau: bandeauTest(), etat: etatSynchro, contenu });
+  racine.replaceChildren(cadre.element);
   afficherPage();
   file.synchroniser();
 }
@@ -159,6 +140,7 @@ async function afficherPage() {
     if (page && lien.hash === `#/${page.chemin}`) lien.setAttribute('aria-current', 'page');
     else lien.removeAttribute('aria-current');
   }
+  cadre.nommer(page?.titre ?? 'Page introuvable');
   document.title = `${page?.titre ?? 'Page introuvable'} — American Water Manager`;
   if (!page) {
     zone.replaceChildren(message('alerte', 'Cette page n’existe pas ou ne vous est pas accessible. '), h('p', {}, h('a', { href: '#/' }, 'Retour au tableau de bord')));

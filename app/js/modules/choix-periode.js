@@ -32,5 +32,5 @@ export async function zonePeriode(initiale, dessiner) {
   });
   for (const saisie of [debut, fin]) saisie.addEventListener('change', () => { select.value = 'libre'; charger(); });
   await charger();
-  return h('div', {}, h('div', { class: 'colonnes' }, choix, du, au), zone);
+  return h('div', {}, h('div', { class: 'colonnes filtres' }, choix, du, au), zone);
 }

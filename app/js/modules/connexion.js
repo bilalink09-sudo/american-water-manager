@@ -1,9 +1,10 @@
 import { bouton, champ, formulaire, message } from '../ui/composants.js';
 import { h } from '../ui/dom.js';
+import { goutte } from '../ui/icones.js';
 
 export function pageConnexion({ session, avis, surSucces }) {
   return h('main', { class: 'connexion' },
-    h('div', { class: 'carte' },
+    h('div', { class: 'carte' }, goutte(),
       h('h1', {}, 'American Water Manager'),
       avis && message('alerte', avis),
       formulaire({
@@ -24,7 +25,7 @@ export function pageConnexion({ session, avis, surSucces }) {
 /** Première connexion ou réinitialisation : aucune autre action n'est possible avant. */
 export function pageNouveauMotDePasse({ session, surSucces, quitter }) {
   return h('main', { class: 'connexion' },
-    h('div', { class: 'carte' },
+    h('div', { class: 'carte' }, goutte(),
       h('h1', {}, 'Choisissez votre mot de passe'),
       h('p', {}, `Bonjour ${session.compte.nom}. Votre mot de passe actuel est provisoire : remplacez-le pour continuer.`),
       formulaire({

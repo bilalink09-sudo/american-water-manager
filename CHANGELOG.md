@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+### 2027-01-02 — Refonte de l'interface
+- Ordinateur : menu latéral et barre supérieure fixes pendant le défilement.
+- Téléphone et tablette : menu en tiroir, ouvert par le bouton « Menu » (trois traits) de la barre, toujours visible.
+- Menu regroupé par usage, avec icônes. Mêmes pages, mêmes droits, même ordre.
+- Nouvelle feuille de style : police Figtree embarquée, indicateurs en un seul panneau, formulaire de vente avec total à côté, tableaux en fiches quand la place manque.
+- Aucune modification de la base, des fonctions serveur, des calculs ni des règles métier.
+
 ### 2026-12-30 — Commerciaux de terrain et bonus (Q14)
 - Page **Commerciaux et bonus** : paquets écoulés, bonus remis, à remettre et en attente de paiement, par semaine ou autre période.
 - Bonus calculé par le serveur : une bouteille par paquet payé. Sa remise sort du stock et apparaît dans les rapports et l'audit.
